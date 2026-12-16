@@ -215,7 +215,6 @@
  "Actualisation…": "Refreshing…",
  "Actualiser maintenant": "Refresh now",
  "Afficher": "Show",
- "Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code.": "First use on this PC: click \"Refresh\" and allow full access to read Claude Code's logs.",
  "Le même artefact s'ouvre de deux façons. Dans Claude (panneau, navigateur, téléphone), il affiche les données. Installé comme application depuis Claude Desktop, il peut en plus lire le disque du PC et lancer ccusage : c'est lui qui collecte.": "The same artifact opens two ways. Inside Claude (panel, browser, phone), it shows the data. Installed as an app from Claude Desktop, it can also read the PC's disk and run ccusage: it does the collecting.",
  "Chaque PC où l'application est installée ajoute sa propre ligne dans la base. Les données de toutes les machines s'additionnent automatiquement.": "Each PC where the app is installed adds its own row to the database. Data from all machines adds up automatically.",
  "La collecte se lance à l'ouverture de l'application, toutes les {n} minutes tant qu'elle reste ouverte (icône dans la zone de notification), ou à la demande.": "Collection runs when the app opens, every {n} minutes while it stays open (tray icon), or on demand.",
@@ -302,5 +301,10 @@
  "Actualisation terminée": "Refresh complete",
  "Actualisation partielle": "Partial refresh",
  "Actualisation demandée à {h}": "Refresh requested at {h}",
- "Pour collecter aussi sur ce PC, installe l'artefact comme application.": "To collect on this PC too, install the artifact as an app."
+ "Pour collecter aussi sur ce PC, installe l'artefact comme application.": "To collect on this PC too, install the artifact as an app.",
+ "La version {v} n'est pas encore chargée. Ferme complètement l'application : clic droit sur son icône près de l'horloge (flèche ^), puis « Exit », et rouvre-la depuis le menu Démarrer.": "Version {v} isn't loaded yet. Quit the app completely: right-click its icon near the clock (^ arrow), choose \"Exit\", then reopen it from the Start menu.",
+ "La version {v} n'est pas encore chargée. Ferme cette page et rouvre-la.": "Version {v} isn't loaded yet. Close this page and open it again.",
+ "Mise à jour installée (version {v}). Autorise à nouveau l'accès complet pour reprendre la collecte.": "Update installed (version {v}). Allow full access again to resume collection.",
+ "Première utilisation sur ce PC : autorise l'accès complet pour lire les journaux de Claude Code.": "First use on this PC: allow full access so the app can read Claude Code's logs.",
+ "Autoriser": "Allow"
 }

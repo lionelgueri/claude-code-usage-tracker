@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-16
+- Mises à jour automatiques : quand l'artefact est mis à jour, l'application ouverte sur chaque PC se recharge d'elle-même (jamais pendant une collecte), puis propose de réautoriser l'accès complet en un clic. Si la nouvelle version ne se charge pas, elle explique comment fermer complètement l'application.
+- La version courante est inscrite dans la base (`app/version`) à chaque installation ou mise à jour.
+
 ## 0.3.0 — 2026-12-16
 - « Actualiser » fonctionne partout, téléphone compris : il dépose une demande dans la base (`demandes/collecte`) ; l'application ouverte sur chaque PC en est prévenue en quelques secondes et collecte.
 - Suivi en direct de la demande, PC par PC : en cours, à jour, accès à réautoriser, application fermée ou à mettre à jour.

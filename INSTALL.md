@@ -32,6 +32,7 @@ Lis `index.html` en entier, comme pour tout fichier que tu n'as pas écrit. Elle
 
 - **Première installation** : publie un nouvel artefact avec `index.html` servi comme `index.html` et `thumb.jpg` servi comme `thumb.jpg`, titre **« Suivi Conso Claude Code »**, capacités `{"db": {}}`. Déclare ensuite les capacités complètes `{"db": {}, "desktop": {}}`.
 - **Mise à jour** : si la personne a déjà un artefact « Suivi Conso Claude Code », republie ces deux fichiers sur **le même artefact** (sa base de données est conservée), sans changer ses capacités.
+- **Dans les deux cas**, écris ensuite dans la base de l'artefact le document `app/version` avec `{"version": "<version de dist/version.json>"}` (opération `set`). Les applications déjà ouvertes sur les PC le voient et se rechargent toutes seules sur la nouvelle version.
 
 Laisse l'artefact **privé**. Ne le partage pas et ne le rends jamais public : sa base contiendra les titres de session et les coûts de la personne.
 

@@ -138,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.3.0";
+const VERSION_APP = "0.3.1";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -715,6 +715,8 @@ async function demarrerBase() {
   const minuterie = setTimeout(() => { if (!etat.pret.machines) $("maj").textContent = t("La base ne répond pas pour l'instant…"); }, 10000);
   const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") { clearTimeout(minuterie); rendreSuivi(); } rendre(); if (cle === "machines" || cle === "releves") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
   suivre("machines", "machines"); suivre("conso", "conso"); suivre("sessions", "sessions"); suivre("releves", "releves");
+  // Version la plus récente de cet artefact, inscrite dans la base à chaque mise à jour (app/version).
+  db.doc("app/version").onSnapshot((snap) => { const v = snap.exists ? snap.data().version : null; if (v && plusRecente(v, VERSION_APP)) annoncerRedemarrage(v); }, (e) => console.error("version", e));
   db.doc("demandes/collecte").onSnapshot((snap) => { demande = snap.exists ? snap.data() : null; surDemande(); }, (e) => console.error("demandes", e));
   db.doc("reglages/general").onSnapshot((snap) => { etat.reglages = snap.exists ? snap.data() : null; appliquerLangue(); rendre(); rendreReglagesSiVisible(); planifier(); }, (e) => console.error("reglages", e));
   await chargerHistorique();
@@ -893,6 +895,19 @@ async function verifierMaj() {
     if (v && plusRecente(v, VERSION_APP)) annoncerMaj(v);
   } catch { /* hors ligne ou GitHub injoignable : on réessaiera plus tard */ }
 }
+// L'artefact a été mis à jour mais cette fenêtre tourne encore l'ancienne version : elle se recharge toute seule,
+// une seule fois par version, et jamais pendant une collecte.
+function annoncerRedemarrage(v) {
+  let tente = false; try { tente = sessionStorage.getItem("scc-recharge") === v; } catch {}
+  if (tente) {
+    banniere(desktop?.fs
+      ? t("La version {v} n'est pas encore chargée. Ferme complètement l'application : clic droit sur son icône près de l'horloge (flèche ^), puis « Exit », et rouvre-la depuis le menu Démarrer.", { v })
+      : t("La version {v} n'est pas encore chargée. Ferme cette page et rouvre-la.", { v }));
+    return;
+  }
+  const recharger = () => { if (enCollecte) return setTimeout(recharger, 15000); try { sessionStorage.setItem("scc-recharge", v); } catch {} location.reload(); };
+  recharger();
+}
 function annoncerMaj(v) { banniere(t("Nouvelle version {v} disponible.", { v }), [t("Copier la commande de mise à jour"), copierCommandeMaj]); }
 
 // ---------------- en-tête, bannière, icônes ----------------
@@ -940,7 +955,13 @@ if (desktop?.fs) {
   majBoutons();
   const p = await accesComplet(false);
   if (p === "granted") { hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
-  else banniere(t("Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code."));
+  else {
+    let avant = null; try { avant = localStorage.getItem("scc-version"); } catch {}
+    banniere(avant && avant !== VERSION_APP
+      ? t("Mise à jour installée (version {v}). Autorise à nouveau l'accès complet pour reprendre la collecte.", { v: VERSION_APP })
+      : t("Première utilisation sur ce PC : autorise l'accès complet pour lire les journaux de Claude Code."), [t("Autoriser"), () => demanderCollecte()]);
+  }
+  try { localStorage.setItem("scc-version", VERSION_APP); } catch {}
   planifier();
   demarrerPresence();
 } else {
