@@ -97,3 +97,10 @@ test("chaque texte passé à t() a sa traduction anglaise", async () => {
   const manquants = [...page.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse('"' + m[1] + '"')).filter((k) => !(k in en));
   assert.deepEqual([...new Set(manquants)], []);
 });
+
+test("limites lues par la ligne d'état : prioritaires si plus récentes, remises à zéro après la réinitialisation", () => {
+  const C = scenario({ limites: [{ machine: "PC-A", maj: "2026-12-16T16:00:00Z", cinqH: { pct: 23.5, reset: "2026-12-16T18:00:00Z" }, semaine: { pct: 41.2, reset: "2026-12-10T00:00:00Z" } }] });
+  assert.equal(C.kpi.compte.cinqH.pct, 23.5);
+  assert.equal(C.kpi.compte.quotaPct, 0, "la fenêtre de la semaine est déjà réinitialisée");
+  assert.equal(C.kpi.compte.source, "ligne d'état");
+});

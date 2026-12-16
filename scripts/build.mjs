@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 
 const page = readFileSync("src/app.html", "utf8");
 const collector = readFileSync("src/collector.cjs", "utf8");
+const ligne = readFileSync("src/ligne-etat.cjs", "utf8");
+if (/<\/script/i.test(ligne)) throw new Error("La ligne d'état ne doit pas contenir </script>.");
 if (/<\/script/i.test(collector)) throw new Error("Le collecteur ne doit pas contenir </script>.");
 if (!page.includes("/*@@COLLECTOR@@*/")) throw new Error("Marqueur du collecteur absent de src/app.html.");
 if (!page.includes("/*@@LOCALES@@*/")) throw new Error("Marqueur des langues absent de src/app.html.");
@@ -18,7 +20,7 @@ for (const f of readdirSync("locales").filter((x) => x.endsWith(".json")).sort()
 const localesJson = JSON.stringify(locales).replace(/</g, "\\u003c");
 
 mkdirSync("dist", { recursive: true });
-const html = page.replace("/*@@LOCALES@@*/", () => localesJson).replace("/*@@COLLECTOR@@*/", () => collector);
+const html = page.replace("/*@@LOCALES@@*/", () => localesJson).replace("/*@@COLLECTOR@@*/", () => collector).replace("/*@@LIGNE@@*/", () => ligne);
 writeFileSync("dist/index.html", html);
 copyFileSync("assets/cover.jpg", "dist/thumb.jpg");
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
