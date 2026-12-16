@@ -81,7 +81,13 @@ The same artifact opens two ways: **inside Claude**, it shows the data; **instal
 
 ## Updating
 
-In a Claude conversation: "Update my Suivi Conso Claude Code artifact from https://github.com/lionelgueri/claude-code-usage-tracker/blob/main/INSTALL.md". Your database is kept. The app asks for full access once after each update.
+When a new version is out, the installed app tells you (it checks once a day) and offers a **Copy the update command** button, also available in **Settings**. Paste the command into a Claude conversation: Claude republishes the new version onto your artifact and your data is kept. The app asks for full access once after the update.
+
+The command, if you'd rather type it:
+
+```text
+Update my "Suivi Conso Claude Code" artifact by following https://github.com/lionelgueri/claude-code-usage-tracker/blob/main/INSTALL.md
+```
 
 ## Known limits
 

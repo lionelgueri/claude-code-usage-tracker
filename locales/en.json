@@ -278,5 +278,18 @@
  "Section concentrée : part de la session principale (0-1)": "Concentrated section: main session share (0-1)",
  "Alerte limite hebdomadaire (%)": "Weekly limit alert (%)",
  "Alerte crédits : part du plafond (0-1)": "Credits alert: share of the cap (0-1)",
- "Automatique (langue de l'appareil)": "Automatic (device language)"
+ "Automatique (langue de l'appareil)": "Automatic (device language)",
+ "Mets à jour mon artefact « Suivi Conso Claude Code » en suivant {u}": "Update my \"Suivi Conso Claude Code\" artifact by following {u}",
+ "Commande copiée : colle-la dans une conversation Claude.": "Command copied: paste it into a Claude conversation.",
+ "Copie impossible. Colle cette phrase dans une conversation Claude : {c}": "Couldn't copy. Paste this sentence into a Claude conversation: {c}",
+ "Nouvelle version {v} disponible.": "New version {v} available.",
+ "Copier la commande de mise à jour": "Copy the update command",
+ "Mise à jour": "Updates",
+ "Version installée : {v}.": "Installed version: {v}.",
+ "Pour mettre à jour, colle la commande dans une conversation Claude : tes données sont conservées.": "To update, paste the command into a Claude conversation: your data is kept.",
+ "Nouveautés": "What's new",
+ "Données relues. Dernières collectes : {d}. Ici, Claude ne peut pas lire le disque : la collecte se lance depuis l'application installée sur chaque PC.": "Data reloaded. Latest collections: {d}. Here, Claude can't read the disk: collection runs from the app installed on each PC.",
+ "Collecte en cours sur ce PC : une à deux minutes, le temps de lire les journaux et de lancer ccusage.": "Collecting on this PC: one to two minutes to read the logs and run ccusage.",
+ "Collecte terminée.": "Collection complete.",
+ "aucune": "none"
 }

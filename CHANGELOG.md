@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-16
+- Mise à jour simplifiée : l'application installée signale une nouvelle version (vérification quotidienne de `dist/version.json` sur GitHub) et propose de copier la commande de mise à jour ; bouton aussi dans Réglages.
+- `INSTALL.md` : réglage de la langue au moment de l'installation.
+- « Actualiser » plus explicite : dans Claude, un message indique la dernière collecte de chaque PC et propose d'ouvrir l'application ; dans l'application, la collecte en cours et sa fin sont signalées.
+
 ## 0.2.0 — 2026-12-16
 - Interface en anglais (traduction automatique), choisie selon la langue de l'appareil ou dans Réglages ; fichiers `locales/<langue>.json`.
 - Nouvelle règle « Pauses coûteuses » : reconstructions du cache après 5 minutes d'inactivité (conseil : compacter avant une pause, `promptCacheTtl` à 1h sur crédits).

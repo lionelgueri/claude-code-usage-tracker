@@ -21,6 +21,9 @@ mkdirSync("dist", { recursive: true });
 const html = page.replace("/*@@LOCALES@@*/", () => localesJson).replace("/*@@COLLECTOR@@*/", () => collector);
 writeFileSync("dist/index.html", html);
 copyFileSync("assets/cover.jpg", "dist/thumb.jpg");
+const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+if (!page.includes(`const VERSION_APP = "${version}";`)) throw new Error("VERSION_APP de src/app.html différente de package.json (" + version + ").");
+writeFileSync("dist/version.json", JSON.stringify({ version }) + "\n");
 
 const sum = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 writeFileSync("dist/SHA256SUMS", `${sum("dist/index.html")}  index.html\n${sum("dist/thumb.jpg")}  thumb.jpg\n`);

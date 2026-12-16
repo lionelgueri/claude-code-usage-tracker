@@ -81,7 +81,13 @@ Le même artefact s'ouvre de deux façons : **dans Claude**, il affiche les donn
 
 ## Mettre à jour
 
-Dans une conversation Claude : « Mets à jour mon artefact Suivi Conso Claude Code depuis https://github.com/lionelgueri/claude-code-usage-tracker/blob/main/INSTALL.md ». Ta base est conservée. L'application redemande l'accès complet une fois après chaque mise à jour.
+Quand une nouvelle version sort, l'application installée te prévient (vérification une fois par jour) avec un bouton **Copier la commande de mise à jour**. Le même bouton est dans **Réglages**. Colle la commande dans une conversation Claude : Claude republie la nouvelle version sur ton artefact, et tes données sont conservées. L'application redemande l'accès complet une fois après la mise à jour.
+
+La commande, si tu préfères la taper :
+
+```text
+Mets à jour mon artefact « Suivi Conso Claude Code » en suivant https://github.com/lionelgueri/claude-code-usage-tracker/blob/main/INSTALL.md
+```
 
 ## Limites connues
 

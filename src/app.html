@@ -80,6 +80,7 @@
   .flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
   .flow .card { padding:8px 10px; font-size:12.5px; } .flow .arrow { color:var(--muted); }
   @media (max-width: 600px) { main { padding:12px 10px 40px; } header { padding:14px; } .kpi .val { font-size:21px; } h1 { font-size:18px; } }
+  a { color: var(--accent); }
   [hidden] { display:none !important; }
   @media print { nav.tabs, .actions, .banner { display:none !important; } #vue-reglages { display:none !important; } #vue-methodo, #vue-tableau { display:block !important; } }
 </style>
@@ -137,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.2.0";
+const VERSION_APP = "0.2.1";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -603,6 +604,11 @@ function rendreReglages() {
   const g = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
   for (const [k, l] of Object.entries(SEUILS_LIB)) g.append(champ(k, t(l), "number", null, t("Défaut : {v}", { v: DEFAUTS.seuils[k] }), R.seuils[k], "s-"));
   det.append(g); f.append(det);
+  f.append(el("h3", { style: "grid-column:1/-1" }, t("Mise à jour")));
+  f.append(el("div", { class: "small", style: "grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap" },
+    el("span", { class: "muted" }, t("Version installée : {v}.", { v: VERSION_APP }) + " " + t("Pour mettre à jour, colle la commande dans une conversation Claude : tes données sont conservées.")),
+    el("button", { type: "button", onclick: copierCommandeMaj }, t("Copier la commande de mise à jour")),
+    el("a", { href: DEPOT + "/releases", target: "_blank", rel: "noopener" }, t("Nouveautés"))));
 }
 $("btn-save").addEventListener("click", async () => {
   if (!db) { $("save-msg").textContent = t("Base indisponible."); return; }
@@ -722,6 +728,7 @@ async function collecter(manuel) {
   const p = await accesComplet(manuel);
   if (p !== "granted") { if (manuel) banniere(t("L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).", { e: p }), p === "denied" ? [t("Gérer les permissions"), () => desktop.permissions.manage()] : null); return; }
   enCollecte = true; majBoutons();
+  if (manuel) banniere(t("Collecte en cours sur ce PC : une à deux minutes, le temps de lire les journaux et de lancer ccusage."));
   const debut = new Date().toISOString();
   try {
     const info = await desktop.os.info();
@@ -748,7 +755,7 @@ async function collecter(manuel) {
     await db.doc("machines/" + id).set({ machine: o.machine, platform: o.platform, collecteLe: o.collecteLe, statut: o.ok ? "succes" : "echec", erreur: o.ok ? null : avert, avertissements: o.ok ? avert : null, versionApp: VERSION_APP, ccusage: o.ccusage, nbSessions: o.sessions.length, nbSections: o.nbSections, nbDossiersProjets: o.nbDossiersProjets ?? null });
     await chargerHistorique();
     banniere(null);
-    if (manuel) trayInit(true);
+    if (manuel) { banniere(t("Collecte terminée.")); setTimeout(() => { if ($("banner").textContent === t("Collecte terminée.")) banniere(null); }, 5000); trayInit(true); }
     setTimeout(() => notifier(o.machine, manuel), 1500);
   } catch (e) {
     const msg = String(e?.message || e).slice(0, 300);
@@ -785,6 +792,29 @@ async function notifier(machine, peutDemander) {
   try { localStorage.setItem("scc-notifs", JSON.stringify(vus)); } catch {}
 }
 
+// ---------------- mises à jour ----------------
+const DEPOT = "https://github.com/lionelgueri/claude-code-usage-tracker";
+const URL_VERSION = "https://raw.githubusercontent.com/lionelgueri/claude-code-usage-tracker/main/dist/version.json";
+const commandeMaj = () => t("Mets à jour mon artefact « Suivi Conso Claude Code » en suivant {u}", { u: DEPOT + "/blob/main/INSTALL.md" });
+const plusRecente = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function copierCommandeMaj() {
+  try { await navigator.clipboard.writeText(commandeMaj()); banniere(t("Commande copiée : colle-la dans une conversation Claude.")); }
+  catch { banniere(t("Copie impossible. Colle cette phrase dans une conversation Claude : {c}", { c: commandeMaj() })); }
+}
+// Une fois par jour, l'application installée regarde sur GitHub si une version plus récente existe.
+async function verifierMaj() {
+  if (!desktop?.childProcess) return;
+  let vu = {}; try { vu = JSON.parse(localStorage.getItem("scc-maj") || "{}"); } catch {}
+  if (vu.le && Date.now() - vu.le < 86400000) { if (vu.v && plusRecente(vu.v, VERSION_APP)) annoncerMaj(vu.v); return; }
+  try {
+    const r = await desktop.childProcess.exec(`node -e "fetch('${URL_VERSION}').then(r=>r.text()).then(x=>process.stdout.write(x)).catch(()=>{})"`, { timeout: 20000 });
+    const v = JSON.parse(r.stdout.slice(r.stdout.indexOf("{"))).version;
+    try { localStorage.setItem("scc-maj", JSON.stringify({ le: Date.now(), v })); } catch {}
+    if (v && plusRecente(v, VERSION_APP)) annoncerMaj(v);
+  } catch { /* hors ligne ou GitHub injoignable : on réessaiera plus tard */ }
+}
+function annoncerMaj(v) { banniere(t("Nouvelle version {v} disponible.", { v }), [t("Copier la commande de mise à jour"), copierCommandeMaj]); }
+
 // ---------------- en-tête, bannière, icônes ----------------
 function banniere(texte, bouton) {
   const b = $("banner");
@@ -803,7 +833,9 @@ function majBoutons() {
 async function actualiserVue() {
   if (!db) return;
   rafraichit = true; majBoutons();
-  try { const [m, c, s, r] = await Promise.all(["machines", "conso", "sessions", "releves"].map((x) => db.collection(x).get())); etat.machines = m.docs.map((d) => d.data()); etat.conso = c.docs.map((d) => d.data()); etat.sessions = s.docs.map((d) => d.data()); etat.releves = r.docs.map((d) => d.data()); etat.pret.machines = true; await chargerHistorique(); rendreMaintenant(); }
+  try { const [m, c, s, r] = await Promise.all(["machines", "conso", "sessions", "releves"].map((x) => db.collection(x).get())); etat.machines = m.docs.map((d) => d.data()); etat.conso = c.docs.map((d) => d.data()); etat.sessions = s.docs.map((d) => d.data()); etat.releves = r.docs.map((d) => d.data()); etat.pret.machines = true; await chargerHistorique(); rendreMaintenant();
+    const dernieres = etat.machines.map((x) => reglagesComplets(etat.reglages).nomsMachines[x.machine] || x.machine).map((n, i) => n + " " + relatif(etat.machines[i].collecteLe)).join(", ");
+    banniere(t("Données relues. Dernières collectes : {d}. Ici, Claude ne peut pas lire le disque : la collecte se lance depuis l'application installée sur chaque PC.", { d: dernieres || t("aucune") }), installEtat === "installed" && desktop?.install?.open ? [t("Ouvrir l'application"), () => desktop.install.open().then(majInstall)] : null); }
   catch (e) { banniere(t("Actualisation impossible : {e}", { e: e?.message || e })); }
   finally { rafraichit = false; majBoutons(); }
 }
@@ -836,7 +868,7 @@ if (desktop?.fs) {
   desktop.app.dock.setIcon(icone(false)).catch(() => {});
   majBoutons();
   const p = await accesComplet(false);
-  if (p === "granted") { setTimeout(() => collecter(false), 3000); trayInit(false); }
+  if (p === "granted") { setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
   else banniere(t("Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code."));
   planifier();
 } else {
