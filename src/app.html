@@ -138,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.3.2";
+const VERSION_APP = "0.4.1";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -750,6 +750,7 @@ async function collecter(manuel) {
   const p = await accesComplet(manuel);
   if (p !== "granted") { enCollecte = false; signalerPresence(); if (manuel) banniere(t("L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).", { e: p }), p === "denied" ? [t("Gérer les permissions"), () => desktop.permissions.manage()] : null); return; }
   majBoutons();
+  nettoyerTestLigneEtat();
   const debut = new Date().toISOString();
   majMachine({ etatCollecte: "en cours", debutCollecte: debut, vuLe: debut, acces: "granted" });
   try {
@@ -785,6 +786,22 @@ async function collecter(manuel) {
     try { if (hote) await db.doc("machines/" + hote.replace(/[^A-Za-z0-9_-]/g, "_")).set(Object.assign({}, etat.machines.find((x) => x.machine === hote) || { machine: hote }, { collecteLe: debut, statut: "echec", erreur: msg, versionApp: VERSION_APP, vuLe: new Date().toISOString(), etatCollecte: null })); } catch {}
     banniere(t("Collecte en échec : {e}", { e: msg }));
   } finally { enCollecte = false; majBoutons(); if (demandeEnAttente) { demandeEnAttente = false; setTimeout(surDemande, 1000); } }
+}
+
+// ---------------- nettoyage du test de la ligne d'état (0.4.0) ----------------
+// La 0.4.0 proposait d'ajouter une ligne d'état à Claude Code ; l'onglet Code de Claude Desktop ne l'exécute pas, le test est abandonné.
+// Si elle avait été activée sur ce PC, on remet les réglages de Claude Code comme avant et on met le dossier à la Corbeille.
+async function nettoyerTestLigneEtat() {
+  if (!desktop?.fs) return;
+  try {
+    const st = JSON.parse(await desktop.fs.readFile("~/.claude/settings.json", "utf8"));
+    if (!String(st.statusLine?.command || "").includes("suivi-conso/ligne-etat.cjs")) return;
+    let prec = null; try { prec = JSON.parse(await desktop.fs.readFile("~/.claude/suivi-conso/precedente.json", "utf8")); } catch {}
+    if (prec?.statusLine) st.statusLine = prec.statusLine; else delete st.statusLine;
+    await desktop.fs.writeFile("~/.claude/settings.json", JSON.stringify(st, null, 2) + "\n", "utf8");
+    const home = (await desktop.os.info()).homedir;
+    await desktop.shell.trashItem(home + (home.includes("\\") ? "\\.claude\\suivi-conso" : "/.claude/suivi-conso")).catch(() => {});
+  } catch { /* pas de réglages ou pas de test activé : rien à faire */ }
 }
 
 // ---------------- actualiser à distance ----------------
@@ -967,7 +984,7 @@ if (desktop?.fs) {
   desktop.app.dock.setIcon(icone(false)).catch(() => {});
   majBoutons();
   const p = await accesComplet(false);
-  if (p === "granted") { hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
+  if (p === "granted") { nettoyerTestLigneEtat(); hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
   else {
     let avant = null; try { avant = localStorage.getItem("scc-version"); } catch {}
     banniere(avant && avant !== VERSION_APP

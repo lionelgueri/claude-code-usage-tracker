@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 — 2026-12-16
+- Test abandonné : lire les limites par la ligne d'état de Claude Code (0.4.0). L'onglet Code de Claude Desktop n'exécute pas la ligne d'état, les limites ne remontaient donc pas. Si le test avait été activé, l'application remet les réglages de Claude Code comme avant et met le dossier `~/.claude/suivi-conso` à la Corbeille.
+
 ## 0.3.2 — 2026-12-16
 - Chaque alerte générale nomme les sessions en cause : « Coût fixe élevé » cite les sessions qui démarrent le plus lourd (avec leur PC et leur taille) et dit si la cause est commune à toutes les sessions ou propre à certains projets ; « Semaine au-dessus du rythme », « Limite hebdomadaire » et « Plafond de crédits » citent les trois sessions qui pèsent le plus cette semaine.
 - Nouvelle recommandation par session « Démarrage lourd » (au-delà de 80 k tokens avant le premier message).
