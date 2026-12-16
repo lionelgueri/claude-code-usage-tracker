@@ -54,6 +54,8 @@ Claude télécharge la page, vérifie son empreinte, la publie dans **ton** comp
 
 **3. Lance la première collecte.** Dans l'application, clique sur **Actualiser** et autorise l'**accès complet** (lecture des journaux et lancement de ccusage). Renseigne ensuite ton forfait dans **Réglages**.
 
+Ensuite, **Actualiser** marche aussi depuis ton téléphone ou un navigateur : chaque PC dont l'application est ouverte collecte en quelques secondes, et tu suis l'avancement PC par PC.
+
 Répète les étapes 2 et 3 sur chaque PC qui utilise Claude Code. Sur le téléphone ou dans le navigateur, ouvre simplement l'artefact : tu vois les données de toutes tes machines.
 
 > **Pourquoi chacun publie sa propre copie ?** Claude n'accorde l'accès au disque qu'aux artefacts de ta propre organisation, et ta copie garde tes données dans ton compte. Ne rends jamais ton artefact public : sa base contient tes titres de session et tes coûts.

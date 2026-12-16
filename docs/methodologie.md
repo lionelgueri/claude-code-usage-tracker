@@ -9,7 +9,7 @@ Claude Code peut consommer très vite la limite d'un forfait : une seule session
 - **Un seul artefact, deux usages.** Ouvert dans Claude (panneau, navigateur, téléphone), il affiche les données. Installé comme application depuis Claude Desktop (capacité `desktop`, accès complet), il lit le disque et lance ccusage : c'est lui qui collecte.
 - **Collecte.** L'application écrit le collecteur (`src/collector.cjs`) dans le dossier temporaire du système et l'exécute avec Node. Il renvoie un JSON de compteurs, que la page enregistre dans la base de l'artefact (capacité `db`).
 - **Plusieurs PC.** Chaque PC écrit ses propres documents (`machines/<pc>`, `conso/<pc>`, `sessions/<pc>`, `historique/<pc>_<année>`) ; le tableau de bord les additionne.
-- **Fréquence.** À l'ouverture, puis toutes les 60 minutes tant que l'application est ouverte (réglable), ou à la demande avec « Actualiser ».
+- **Fréquence.** À l'ouverture, puis toutes les 60 minutes tant que l'application est ouverte (réglable), ou à la demande avec « Actualiser », depuis n'importe quel appareil : le bouton dépose une demande dans la base, et l'application ouverte sur chaque PC collecte dès qu'elle en est prévenue.
 
 ## 3. Sources lues
 | Source | Emplacement | Ce qui en est extrait |

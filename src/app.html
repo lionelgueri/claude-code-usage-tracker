@@ -138,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.2.1";
+const VERSION_APP = "0.3.0";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -353,9 +353,10 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
     const age = (now - new Date(m.collecteLe)) / 3600000;
     let niveau = "ok", texte = t("Collecte réussie");
     if (m.statut === "echec") { niveau = "rouge"; texte = t("Dernière collecte en échec : {e}", { e: m.erreur || t("erreur inconnue") }); }
+    else if (m.acces === "prompt" || m.acces === "denied") { niveau = "orange"; texte = t("Accès complet à réautoriser dans l'application de ce PC"); }
     else if (age > S.santeRetardH && h >= R.heureDebut && h < R.heureFin) { niveau = "orange"; texte = age < 48 ? t("Aucune collecte depuis {n} h : application fermée sur ce PC ?", { n: Math.round(age) }) : t("Aucune collecte depuis {n} jours : application fermée sur ce PC ?", { n: Math.round(age / 24) }); }
     else if (m.avertissements) { niveau = "jaune"; texte = m.avertissements; }
-    return { machine: m.machine, nom: nomAff(m.machine), niveau, texte, collecteLe: m.collecteLe, versionApp: m.versionApp, nbSessions: m.nbSessions, nbSections: m.nbSections, platform: m.platform };
+    return { machine: m.machine, nom: nomAff(m.machine), niveau, texte, collecteLe: m.collecteLe, vuLe: m.vuLe || null, versionApp: m.versionApp, nbSessions: m.nbSessions, nbSections: m.nbSections, platform: m.platform };
   });
 
   // --- Alertes ---
@@ -408,7 +409,7 @@ function appliquerLangue() {
 
 // ---------------- état ----------------
 const etat = { machines: [], conso: [], sessions: [], historique: [], reglages: null, releves: [], pret: { machines: false, conso: false, sessions: false } };
-let db = null, desktop = null, enCollecte = false, hote = null;
+let db = null, desktop = null, enCollecte = false, hote = null, demande = null, suiviDepuis = null, demandeEnAttente = false;
 
 // ---------------- onglets ----------------
 document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => montrer(b.dataset.vue)));
@@ -457,7 +458,11 @@ function rendreSante(C) {
   $("sante").replaceChildren(...C.sante.map((s) => el("div", { class: "card" }, el("span", { class: "dot " + s.niveau }), el("div", null,
     el("div", null, el("strong", null, s.nom), el("span", { class: "muted small" }, "  " + systeme(s.platform))),
     el("div", { class: "small" }, s.texte),
-    el("div", { class: "muted small" }, t("Collecte {d} · {n} sessions · {s} sections · v{v}", { d: quand(s.collecteLe), n: s.nbSessions ?? "—", s: s.nbSections ?? 0, v: s.versionApp || "?" }))))));
+    el("div", { class: "muted small" }, t("Collecte {d} · {n} sessions · {s} sections · v{v}", { d: quand(s.collecteLe), n: s.nbSessions ?? "—", s: s.nbSections ?? 0, v: s.versionApp || "?" }) + " · " + presence(s.vuLe))))));
+}
+function presence(vuLe) {
+  if (!vuLe) return t("application à mettre à jour");
+  return Date.now() - new Date(vuLe) < 7 * 60000 ? t("application ouverte") : t("application vue {r}", { r: relatif(vuLe) });
 }
 
 function legende(id, items) { $(id).replaceChildren(...items.map(([txt, c, cls]) => el("span", { class: cls || "", style: c ? "--sw:" + c : "" }, txt))); }
@@ -708,8 +713,9 @@ async function demarrerBase() {
   db = await claude.use("db");
   if (!db) { $("maj").textContent = t("Base indisponible : connecte-toi à Claude."); return; }
   const minuterie = setTimeout(() => { if (!etat.pret.machines) $("maj").textContent = t("La base ne répond pas pour l'instant…"); }, 10000);
-  const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") clearTimeout(minuterie); rendre(); if (cle === "machines" || cle === "releves") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
+  const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") { clearTimeout(minuterie); rendreSuivi(); } rendre(); if (cle === "machines" || cle === "releves") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
   suivre("machines", "machines"); suivre("conso", "conso"); suivre("sessions", "sessions"); suivre("releves", "releves");
+  db.doc("demandes/collecte").onSnapshot((snap) => { demande = snap.exists ? snap.data() : null; surDemande(); }, (e) => console.error("demandes", e));
   db.doc("reglages/general").onSnapshot((snap) => { etat.reglages = snap.exists ? snap.data() : null; appliquerLangue(); rendre(); rendreReglagesSiVisible(); planifier(); }, (e) => console.error("reglages", e));
   await chargerHistorique();
 }
@@ -725,14 +731,16 @@ async function accesComplet(demander) {
 }
 async function collecter(manuel) {
   if (enCollecte || !desktop?.fs || !db) return;
+  enCollecte = true; // posé avant toute attente : une demande reçue au même moment ne lance pas une seconde collecte
   const p = await accesComplet(manuel);
-  if (p !== "granted") { if (manuel) banniere(t("L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).", { e: p }), p === "denied" ? [t("Gérer les permissions"), () => desktop.permissions.manage()] : null); return; }
-  enCollecte = true; majBoutons();
-  if (manuel) banniere(t("Collecte en cours sur ce PC : une à deux minutes, le temps de lire les journaux et de lancer ccusage."));
+  if (p !== "granted") { enCollecte = false; signalerPresence(); if (manuel) banniere(t("L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).", { e: p }), p === "denied" ? [t("Gérer les permissions"), () => desktop.permissions.manage()] : null); return; }
+  majBoutons();
   const debut = new Date().toISOString();
+  majMachine({ etatCollecte: "en cours", debutCollecte: debut, vuLe: debut, acces: "granted" });
   try {
     const info = await desktop.os.info();
     hote = info.hostname;
+    try { localStorage.setItem("scc-hote", hote); } catch {}
     const tmp = info.tmpdir.replace(/\\/g, "/") + "/suivi-conso-claude-code-" + VERSION_APP + ".js";
     await desktop.fs.writeFile(tmp, $("collector-src").textContent, "utf8");
     const r = await desktop.childProcess.exec(`node "${tmp}"`, { timeout: 600000 });
@@ -752,17 +760,89 @@ async function collecter(manuel) {
       const fusion = Object.assign({}, ex, js);
       if (JSON.stringify(fusion) !== JSON.stringify(ex)) await ref.set({ machine: o.machine, annee: an, jours: fusion });
     }
-    await db.doc("machines/" + id).set({ machine: o.machine, platform: o.platform, collecteLe: o.collecteLe, statut: o.ok ? "succes" : "echec", erreur: o.ok ? null : avert, avertissements: o.ok ? avert : null, versionApp: VERSION_APP, ccusage: o.ccusage, nbSessions: o.sessions.length, nbSections: o.nbSections, nbDossiersProjets: o.nbDossiersProjets ?? null });
+    await db.doc("machines/" + id).set({ machine: o.machine, platform: o.platform, collecteLe: o.collecteLe, statut: o.ok ? "succes" : "echec", erreur: o.ok ? null : avert, avertissements: o.ok ? avert : null, versionApp: VERSION_APP, ccusage: o.ccusage, nbSessions: o.sessions.length, nbSections: o.nbSections, nbDossiersProjets: o.nbDossiersProjets ?? null, vuLe: new Date().toISOString(), acces: "granted", etatCollecte: null });
     await chargerHistorique();
-    banniere(null);
-    if (manuel) { banniere(t("Collecte terminée.")); setTimeout(() => { if ($("banner").textContent === t("Collecte terminée.")) banniere(null); }, 5000); trayInit(true); }
+    if (!suiviDepuis) banniere(null);
+    if (manuel) trayInit(true);
     setTimeout(() => notifier(o.machine, manuel), 1500);
   } catch (e) {
     const msg = String(e?.message || e).slice(0, 300);
-    try { if (hote) await db.doc("machines/" + hote.replace(/[^A-Za-z0-9_-]/g, "_")).set(Object.assign({}, etat.machines.find((x) => x.machine === hote) || { machine: hote }, { collecteLe: debut, statut: "echec", erreur: msg, versionApp: VERSION_APP })); } catch {}
+    try { if (hote) await db.doc("machines/" + hote.replace(/[^A-Za-z0-9_-]/g, "_")).set(Object.assign({}, etat.machines.find((x) => x.machine === hote) || { machine: hote }, { collecteLe: debut, statut: "echec", erreur: msg, versionApp: VERSION_APP, vuLe: new Date().toISOString(), etatCollecte: null })); } catch {}
     banniere(t("Collecte en échec : {e}", { e: msg }));
-  } finally { enCollecte = false; majBoutons(); }
+  } finally { enCollecte = false; majBoutons(); if (demandeEnAttente) { demandeEnAttente = false; setTimeout(surDemande, 1000); } }
 }
+
+// ---------------- actualiser à distance ----------------
+// Partout, « Actualiser » dépose une demande dans la base (demandes/collecte).
+// L'application ouverte sur chaque PC est prévenue par la base, collecte, puis met à jour sa fiche machines/<PC>.
+const idMachine = (h) => String(h).replace(/[^A-Za-z0-9_-]/g, "_");
+const hhmm = (iso) => new Date(iso).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
+const nomPC = (m) => reglagesComplets(etat.reglages).nomsMachines[m] || m;
+async function majMachine(champs) {
+  if (!db || !hote) return;
+  const ref = db.doc("machines/" + idMachine(hote));
+  try { if (typeof ref.update === "function") await ref.update(champs); else throw new Error("update"); }
+  catch { const ex = etat.machines.find((x) => x.machine === hote); if (ex) await ref.set(Object.assign({}, ex, champs)).catch(() => {}); }
+}
+async function demanderCollecte() {
+  if (!db) return;
+  const le = new Date().toISOString();
+  try { await db.doc("demandes/collecte").set({ demandeLe: le }); }
+  catch (e) { banniere(t("Demande impossible : {e}", { e: e?.message || e })); return; }
+  demande = { demandeLe: le }; suiviDepuis = le;
+  rendreSuivi(); majBoutons();
+  if (desktop?.fs) collecter(true);
+}
+function surDemande() {
+  if (!desktop?.fs || !hote || !demande?.demandeLe) return;
+  const le = new Date(demande.demandeLe);
+  if (Date.now() - le > 86400000) return;
+  const moi = etat.machines.find((x) => x.machine === hote);
+  if (moi && new Date(moi.collecteLe) >= le) return;
+  if (enCollecte) { demandeEnAttente = true; return; }
+  collecter(false);
+}
+async function signalerPresence() {
+  if (!desktop?.fs || !db) return;
+  if (!hote) { try { hote = localStorage.getItem("scc-hote"); } catch {} }
+  if (!hote || enCollecte) return;
+  const acces = await desktop.permissions.state("full-access").catch(() => "unavailable");
+  await majMachine({ vuLe: new Date().toISOString(), acces });
+}
+function demarrerPresence() {
+  signalerPresence();
+  let n = 0;
+  // Filet de sécurité : relit la demande chaque minute au cas où la notification de la base serait retardée.
+  setInterval(async () => {
+    if (++n % 5 === 0) signalerPresence();
+    try { const s = await db.doc("demandes/collecte").get(); demande = s.exists ? s.data() : null; surDemande(); } catch {}
+  }, 60000);
+}
+function etatPC(m, depuis) {
+  const p = nomPC(m.machine);
+  if (m.etatCollecte === "en cours" && m.debutCollecte && Date.now() - new Date(m.debutCollecte) < 15 * 60000) return { fini: false, txt: t("{p} : collecte en cours…", { p }) };
+  if (m.collecteLe && new Date(m.collecteLe) >= new Date(depuis)) return m.statut === "echec" ? { fini: true, ok: false, txt: t("{p} : collecte en échec ({e})", { p, e: m.erreur || "?" }) } : { fini: true, ok: true, txt: t("{p} : à jour ({h})", { p, h: hhmm(m.collecteLe) }) };
+  if (m.acces === "prompt" || m.acces === "denied") return { fini: true, ok: false, txt: t("{p} : accès complet à réautoriser dans l'application de ce PC", { p }) };
+  if (m.vuLe && Date.now() - new Date(m.vuLe) < 7 * 60000) return { fini: false, txt: t("{p} : demande reçue, démarrage…", { p }) };
+  if (!m.vuLe) return { fini: true, ok: false, txt: t("{p} : l'application de ce PC est en version {v}, ouvre-la et mets-la à jour", { p, v: m.versionApp || "?" }) };
+  return { fini: true, ok: false, txt: t("{p} : application fermée ou PC en veille (vue à {h}), la demande sera traitée à son ouverture", { p, h: hhmm(m.vuLe) }) };
+}
+function rendreSuivi() {
+  if (!suiviDepuis) return;
+  if (Date.now() - new Date(suiviDepuis) > 20 * 60000) { suiviDepuis = null; majBoutons(); return; }
+  const lignes = etat.machines.map((m) => etatPC(m, suiviDepuis));
+  const b = $("banner");
+  if (!lignes.length) { banniere(t("Demande envoyée. Aucun PC n'a encore collecté : installe l'artefact comme application sur un PC.")); return; }
+  const fini = lignes.every((l) => l.fini), ok = lignes.every((l) => l.ok);
+  b.replaceChildren(el("div", null, el("strong", null, fini ? (ok ? t("Actualisation terminée") : t("Actualisation partielle")) : t("Actualisation demandée à {h}", { h: hhmm(suiviDepuis) })), ...lignes.map((l) => el("div", { class: "small" }, l.txt))));
+  b.hidden = false;
+  if (fini) {
+    const d = suiviDepuis; suiviDepuis = null; majBoutons();
+    if (ok) setTimeout(() => { if (!suiviDepuis && b.dataset.suivi === d) banniere(null); }, 10000);
+    b.dataset.suivi = d;
+  }
+}
+setInterval(rendreSuivi, 30000);
 let minuteur = null;
 function planifier() {
   if (!desktop?.fs) return;
@@ -822,22 +902,13 @@ function banniere(texte, bouton) {
   b.replaceChildren(...[el("span", null, texte), bouton ? el("button", { onclick: bouton[1] }, bouton[0]) : null].filter(Boolean));
   b.hidden = false;
 }
-let installEtat = "unavailable", rafraichit = false;
+let installEtat = "unavailable";
 function majBoutons() {
   const a = $("actions"); a.replaceChildren();
-  if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: () => collecter(true) }, enCollecte ? t("Actualisation en cours…") : t("Actualiser")));
+  if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: demanderCollecte }, enCollecte ? t("Actualisation en cours…") : t("Actualiser")));
   else if (installEtat === "available") a.append(el("button", { class: "primary", onclick: () => desktop.install.request().then(majInstall) }, t("Installer comme application")));
   else if (installEtat === "installed" && desktop?.install?.open) a.append(el("button", { onclick: () => desktop.install.open().then(majInstall) }, t("Ouvrir l'application")));
-  if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: rafraichit ? "" : null, onclick: actualiserVue }, rafraichit ? t("Actualisation…") : t("Actualiser")));
-}
-async function actualiserVue() {
-  if (!db) return;
-  rafraichit = true; majBoutons();
-  try { const [m, c, s, r] = await Promise.all(["machines", "conso", "sessions", "releves"].map((x) => db.collection(x).get())); etat.machines = m.docs.map((d) => d.data()); etat.conso = c.docs.map((d) => d.data()); etat.sessions = s.docs.map((d) => d.data()); etat.releves = r.docs.map((d) => d.data()); etat.pret.machines = true; await chargerHistorique(); rendreMaintenant();
-    const dernieres = etat.machines.map((x) => reglagesComplets(etat.reglages).nomsMachines[x.machine] || x.machine).map((n, i) => n + " " + relatif(etat.machines[i].collecteLe)).join(", ");
-    banniere(t("Données relues. Dernières collectes : {d}. Ici, Claude ne peut pas lire le disque : la collecte se lance depuis l'application installée sur chaque PC.", { d: dernieres || t("aucune") }), installEtat === "installed" && desktop?.install?.open ? [t("Ouvrir l'application"), () => desktop.install.open().then(majInstall)] : null); }
-  catch (e) { banniere(t("Actualisation impossible : {e}", { e: e?.message || e })); }
-  finally { rafraichit = false; majBoutons(); }
+  if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: suiviDepuis ? "" : null, onclick: demanderCollecte }, suiviDepuis ? t("Actualisation…") : t("Actualiser")));
 }
 async function majInstall() { installEtat = (await desktop?.install?.state().catch(() => "unavailable")) || "unavailable"; majBoutons(); }
 function icone(tray) {
@@ -855,7 +926,7 @@ async function trayInit(peutDemander) {
     const st = await desktop.permissions.state("menu-bar");
     if (st !== "granted" && !(st === "prompt" && peutDemander)) return;
     trayPose = true;
-    await desktop.tray.set({ icon: icone(true), toolTip: "Suivi Conso Claude Code", menu: [{ label: t("Actualiser maintenant"), click: () => collecter(true) }, { label: t("Afficher"), click: () => desktop.window.show() }] });
+    await desktop.tray.set({ icon: icone(true), toolTip: "Suivi Conso Claude Code", menu: [{ label: t("Actualiser maintenant"), click: demanderCollecte }, { label: t("Afficher"), click: () => desktop.window.show() }] });
   } catch (e) { console.warn("tray", e); }
 }
 
@@ -868,12 +939,13 @@ if (desktop?.fs) {
   desktop.app.dock.setIcon(icone(false)).catch(() => {});
   majBoutons();
   const p = await accesComplet(false);
-  if (p === "granted") { setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
+  if (p === "granted") { hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
   else banniere(t("Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code."));
   planifier();
+  demarrerPresence();
 } else {
   await majInstall();
-  if (installEtat !== "unavailable") banniere(t("Ici, « Actualiser » relit les dernières collectes de tes PC. Pour collecter sur ce PC, installe l'artefact comme application."));
+  if (installEtat === "available") banniere(t("Pour collecter aussi sur ce PC, installe l'artefact comme application."));
 }
 </script>
 </body>

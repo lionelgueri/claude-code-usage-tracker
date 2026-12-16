@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16
+- « Actualiser » fonctionne partout, téléphone compris : il dépose une demande dans la base (`demandes/collecte`) ; l'application ouverte sur chaque PC en est prévenue en quelques secondes et collecte.
+- Suivi en direct de la demande, PC par PC : en cours, à jour, accès à réautoriser, application fermée ou à mettre à jour.
+- Chaque application signale sa présence toutes les 5 minutes ; la Santé de la collecte indique si l'application est ouverte.
+- Filet de sécurité : l'application relit la demande chaque minute si la notification de la base est retardée.
+
 ## 0.2.1 — 2026-12-16
 - Mise à jour simplifiée : l'application installée signale une nouvelle version (vérification quotidienne de `dist/version.json` sur GitHub) et propose de copier la commande de mise à jour ; bouton aussi dans Réglages.
 - `INSTALL.md` : réglage de la langue au moment de l'installation.

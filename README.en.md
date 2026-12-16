@@ -54,6 +54,8 @@ Claude downloads the page, checks its hash, publishes it to **your** account and
 
 **3. Run the first collection.** In the app, click **Refresh** and allow **full access** (reading the logs and running ccusage). Then fill in your plan under **Settings**.
 
+After that, **Refresh** also works from your phone or a browser: every PC with the app open collects within seconds, and you follow progress PC by PC.
+
 Repeat steps 2 and 3 on every PC that uses Claude Code. On your phone or in a browser, just open the artifact: you see the data from all your machines.
 
 > **Why does everyone publish their own copy?** Claude only grants disk access to artifacts from your own organization, and your copy keeps your data in your account. Never make your artifact public: its database holds your session titles and costs.

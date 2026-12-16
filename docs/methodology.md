@@ -9,7 +9,7 @@ Claude Code can burn through a plan's limit fast: one session with a huge contex
 - **One artifact, two uses.** Opened inside Claude (panel, browser, phone), it shows the data. Installed as an app from Claude Desktop (`desktop` capability, full access), it reads the disk and runs ccusage: it does the collecting.
 - **Collection.** The app writes the collector (`src/collector.cjs`) to the system temp folder and runs it with Node. It returns a JSON of counters, which the page stores in the artifact database (`db` capability).
 - **Several PCs.** Each PC writes its own documents (`machines/<pc>`, `conso/<pc>`, `sessions/<pc>`, `historique/<pc>_<year>`); the dashboard adds them up.
-- **Frequency.** On opening, then every 60 minutes while the app is open (configurable), or on demand with "Actualiser".
+- **Frequency.** On opening, then every 60 minutes while the app is open (configurable), or on demand with "Refresh" from any device: the button leaves a request in the database, and the app open on each PC collects as soon as it is notified.
 
 ## 3. Sources
 | Source | Location | Extracted |
