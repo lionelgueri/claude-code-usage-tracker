@@ -67,6 +67,15 @@ test("coût fixe élevé : alerte et action quand le démarrage médian dépasse
   const C = scenario({ sessions: [{ machine: "PC-A", sessions: [1, 2, 3].map((i) => session({ titre: "S" + i, ctxDepart: 95000, unitsSem: 1e6 })) }] });
   assert.ok(C.alertes.some((a) => a.cle === "cout-fixe"));
   assert.equal(C.kpi.coutFixe, 95000);
+  const a = C.alertes.find((x) => x.cle === "cout-fixe");
+  assert.ok(a.texte.includes("S1") && a.texte.includes("PC-A"), "l'alerte nomme les sessions concernées");
+  assert.ok(C.sessionsT.find((s) => s.titre === "S1").recos.some((x) => x.regle === "demarrage"), "chaque session lourde a sa propre recommandation");
+});
+
+test("alertes générales : elles citent les sessions qui pèsent le plus", () => {
+  const C = scenario({});
+  const q = C.alertes.find((x) => x.cle === "quota");
+  assert.ok(q && q.texte.includes("Gouffre"), q && q.texte);
 });
 
 test("anglais : textes traduits et montants au format américain", async () => {

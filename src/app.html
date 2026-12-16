@@ -138,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.3.1";
+const VERSION_APP = "0.3.2";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -309,6 +309,8 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
       ajouter("reconstruction", "jaune", t("Contexte reconstruit {n} fois ({p} du coût) : éviter les changements de modèle ou de MCP en cours de tâche, ou scinder", { n: recons, p: pct(partRecons) }), partRecons, partRecons * s.units30j / 30 * 0.5);
     if ((s.partOpus || 0) >= S.opusPartCout && s.sortieMoyenne < S.sortieMoyenneCourte && s.reponses >= 20)
       ajouter("modele", "jaune", t("Opus pour des réponses courtes ({n} tokens en moyenne) : passer sur Sonnet avec /model", { n: s.sortieMoyenne }), s.partOpus, s.units30j / 30 * 0.5);
+    if ((s.ctxDepart || 0) >= S.coutFixeTokens + 20000)
+      ajouter("demarrage", "jaune", t("Démarre à {k} tokens avant ton premier message : au début de cette session, lance /context pour voir ce qui pèse (MCP, skills, CLAUDE.md)", { k: ktok(s.ctxDepart) }), s.ctxDepart, Math.max(0, s.ctxDepart - CTX_SOBRE) * W_CR * rpj);
     if (inactifH >= S.termineeInactiviteJ * 24 && s.contextePct >= S.termineeContextePct && !s.archivee)
       ajouter("terminee", "info", t("Inactive depuis {n} jours avec un gros contexte : l'archiver, et repartir d'une nouvelle session si besoin", { n: Math.floor(inactifH / 24) }), s.contextePct, 0);
     r.sort((a, b) => NIVEAUX[b.niveau] - NIVEAUX[a.niveau] || b.ecoUsdJour - a.ecoUsdJour);
@@ -321,7 +323,13 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
   const coutFixe = mediane(departs.map((s) => s.ctxDepart));
   if (coutFixe >= S.coutFixeTokens) {
     const eco = departs.reduce((a, s) => a + Math.max(0, s.ctxDepart - CTX_SOBRE) * W_CR * (s.reponsesParJour || 0), 0) / Math.max(1, departs.length) * Math.min(departs.length, 10);
-    recos.push({ session: t("Toutes les sessions"), machine: null, groupe: null, regle: "cout-fixe", niveau: "orange", message: t("Coût fixe de {k} tokens avant ton premier message : lance /doctor et /skill-doctor, désactive les plugins et MCP inutiles, allège CLAUDE.md", { k: ktok(coutFixe) }), chiffre: coutFixe, ecoUsdJour: Math.max(0, eco * dollarParUnite) });
+    const lourdes = departs.filter((s) => s.ctxDepart >= S.coutFixeTokens).sort((a, b) => b.ctxDepart - a.ctxDepart);
+    const global = lourdes.length / departs.length >= 0.8;
+    const noms = lourdes.slice(0, 3).map((s) => guil(s.nom) + " (" + nomAff(s.machine) + ", " + ktok(s.ctxDepart) + ")").join(", ") + (lourdes.length > 3 ? t(" et {n} autres", { n: lourdes.length - 3 }) : "");
+    const cause = global
+      ? t("Presque toutes tes sessions sont concernées : la cause est commune (MCP, plugins ou skills activés partout, CLAUDE.md de ton dossier utilisateur). Lance /context dans l'une d'elles, puis /doctor et /skill-doctor.")
+      : t("Seuls certains projets sont concernés : regarde le CLAUDE.md et les MCP propres à ces projets, avec /context au début d'une de leurs sessions.");
+    recos.push({ session: t("{n} session(s) au démarrage lourd", { n: lourdes.length }), machine: null, groupe: null, regle: "cout-fixe", niveau: "orange", message: t("Démarrage médian à {k} tokens avant ton premier message. Les plus lourdes : {s}. {c}", { k: ktok(coutFixe), s: noms, c: cause }), chiffre: coutFixe, ecoUsdJour: Math.max(0, eco * dollarParUnite), sessionsConcernees: lourdes.map((s) => s.nom) });
   }
 
   toutes.sort((a, b) => (NIVEAUX[b.niveau] || 0) - (NIVEAUX[a.niveau] || 0) || (b.unitsSem || 0) - (a.unitsSem || 0) || (b.units30j || 0) - (a.units30j || 0));
@@ -361,10 +369,14 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
 
   // --- Alertes ---
   const alertes = [];
+  // Une alerte générale cite toujours les sessions qui en sont la cause : sinon, on ne sait pas où agir.
+  const principales = toutes.filter((s) => s.unitsSem > 0).sort((a, b) => b.unitsSem - a.unitsSem).slice(0, 3)
+    .map((s) => guil(s.nom) + " (" + nomAff(s.machine) + ", " + pct(unitsSemTotal ? s.unitsSem / unitsSemTotal : 0) + ")").join(", ");
+  const causes = principales ? " " + t("Sessions qui pèsent le plus cette semaine : {s}.", { s: principales }) : "";
   for (const x of recos.filter((x) => x.niveau === "rouge")) alertes.push({ niveau: "rouge", titre: t("Session gouffre"), texte: guil(x.session) + " (" + nomAff(x.machine) + ")" + dp() + x.message, cle: "gouffre:" + x.session, machine: x.machine });
-  if (ratio != null && ratio >= S.projectionSemaineFacteur) alertes.push({ niveau: "rouge", titre: t("Semaine au-dessus du rythme"), texte: t("Projection {v}, soit ×{x} la moyenne des 4 semaines précédentes", { v: fmtUsd(cour.proj, 0), x: num(ratio, 1) }), cle: "projection" });
-  if (compte && compte.quotaPct != null && compte.quotaPct >= S.alerteQuotaPct) alertes.push({ niveau: "rouge", titre: t("Limite hebdomadaire"), texte: t("{p} de la limite de la semaine utilisés", { p: pct(compte.quotaPct / 100) }), cle: "quota" });
-  if (compte && compte.creditsMoisUsd != null && compte.limiteUsd && compte.creditsMoisUsd >= S.alerteCreditsPart * compte.limiteUsd) alertes.push({ niveau: "rouge", titre: t("Plafond de crédits"), texte: t("{v} dépensés sur {l} ce mois", { v: fmtUsd(compte.creditsMoisUsd, 0), l: fmtUsd(compte.limiteUsd, 0) }), cle: "credits" });
+  if (ratio != null && ratio >= S.projectionSemaineFacteur) alertes.push({ niveau: "rouge", titre: t("Semaine au-dessus du rythme"), texte: t("Projection {v}, soit ×{x} la moyenne des 4 semaines précédentes", { v: fmtUsd(cour.proj, 0), x: num(ratio, 1) }) + "." + causes, cle: "projection" });
+  if (compte && compte.quotaPct != null && compte.quotaPct >= S.alerteQuotaPct) alertes.push({ niveau: "rouge", titre: t("Limite hebdomadaire"), texte: t("{p} de la limite de la semaine utilisés", { p: pct(compte.quotaPct / 100) }) + "." + causes, cle: "quota" });
+  if (compte && compte.creditsMoisUsd != null && compte.limiteUsd && compte.creditsMoisUsd >= S.alerteCreditsPart * compte.limiteUsd) alertes.push({ niveau: "rouge", titre: t("Plafond de crédits"), texte: t("{v} dépensés sur {l} ce mois", { v: fmtUsd(compte.creditsMoisUsd, 0), l: fmtUsd(compte.limiteUsd, 0) }) + "." + causes, cle: "credits" });
   for (const s of sante) if (s.niveau === "rouge") alertes.push({ niveau: "rouge", titre: t("Collecte en échec"), texte: s.nom + dp() + s.texte, cle: "sante:" + s.machine });
   const cf = recos.find((x) => x.regle === "cout-fixe");
   if (cf) alertes.push({ niveau: "orange", titre: t("Coût fixe élevé"), texte: cf.message, cle: "cout-fixe" });
@@ -686,6 +698,7 @@ function rendreMethodo() {
     [t("Session gouffre"), t("Plus de {p} de la consommation du jour (à partir de {u} M unités)", { p: P(S.gouffrePartJour), u: num(S.gouffreMinUnitesJour / 1e6, 1) }), t("La surveiller, la compacter"), t("Rouge")],
     [t("Contexte lourd"), t("Contexte au-delà de {p} de la fenêtre, ou de {k} tokens, activité dans les {h} h", { p: P(S.contexteLourdPct), k: ktok(S.contexteAbsoluTokens), h: S.contexteLourdActiviteH }), t("/compact maintenant ; plafonner l'auto-compaction (autoCompactWindow)"), t("Orange")],
     [t("Coût fixe élevé"), t("Contexte médian de démarrage au-delà de {k} tokens", { k: ktok(S.coutFixeTokens) }), t("/doctor et /skill-doctor ; désactiver les plugins et MCP inutiles ; alléger CLAUDE.md"), t("Orange")],
+    [t("Démarrage lourd"), t("Une session démarre au-delà de {k} tokens", { k: ktok(S.coutFixeTokens + 20000) }), t("/context au début de cette session pour voir ce qui pèse"), t("Jaune")],
     [t("Contexte qui gonfle"), t("Sur {n} tours, au moins {p} de hausses et ×{x}", { n: S.gonflementTours, p: P(S.gonflementPartHausses), x: S.gonflementCroissanceMin }), t("/clear puis nouvelle session avec une note de passation"), t("Jaune")],
     [t("Pauses coûteuses"), t("Au moins {n} reconstructions après une pause, plus de {p} du coût", { n: S.pauseMin, p: P(S.pausePart) }), t("Compacter avant une pause ; sur crédits, promptCacheTtl à 1h"), t("Jaune")],
     [t("Contexte reconstruit"), t("Autres reconstructions au-delà de {p} du coût de la session", { p: P(S.reconstructionPart) }), t("Éviter les changements de modèle ou de MCP en cours de tâche, scinder"), t("Jaune")],

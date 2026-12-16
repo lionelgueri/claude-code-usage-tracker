@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 — 2026-12-16
+- Chaque alerte générale nomme les sessions en cause : « Coût fixe élevé » cite les sessions qui démarrent le plus lourd (avec leur PC et leur taille) et dit si la cause est commune à toutes les sessions ou propre à certains projets ; « Semaine au-dessus du rythme », « Limite hebdomadaire » et « Plafond de crédits » citent les trois sessions qui pèsent le plus cette semaine.
+- Nouvelle recommandation par session « Démarrage lourd » (au-delà de 80 k tokens avant le premier message).
+
 ## 0.3.1 — 2026-12-16
 - Mises à jour automatiques : quand l'artefact est mis à jour, l'application ouverte sur chaque PC se recharge d'elle-même (jamais pendant une collecte), puis propose de réautoriser l'accès complet en un clic. Si la nouvelle version ne se charge pas, elle explique comment fermer complètement l'application.
 - La version courante est inscrite dans la base (`app/version`) à chaque installation ou mise à jour.

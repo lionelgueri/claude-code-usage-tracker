@@ -28,8 +28,6 @@
  "Contexte reconstruit {n} fois ({p} du coût) : éviter les changements de modèle ou de MCP en cours de tâche, ou scinder": "Context rebuilt {n} times ({p} of the cost): avoid switching models or MCP servers mid-task, or split",
  "Opus pour des réponses courtes ({n} tokens en moyenne) : passer sur Sonnet avec /model": "Opus for short answers ({n} tokens on average): switch to Sonnet with /model",
  "Inactive depuis {n} jours avec un gros contexte : l'archiver, et repartir d'une nouvelle session si besoin": "Idle for {n} days with a large context: archive it, and start a fresh session if needed",
- "Toutes les sessions": "All sessions",
- "Coût fixe de {k} tokens avant ton premier message : lance /doctor et /skill-doctor, désactive les plugins et MCP inutiles, allège CLAUDE.md": "Fixed cost of {k} tokens before your first message: run /doctor and /skill-doctor, disable unused plugins and MCP servers, trim CLAUDE.md",
  "Concentrée à {p} sur « {s} » : agir d'abord sur cette session": "{p} concentrated on \"{s}\": act on that session first",
  "{n} session(s) à traiter (contexte lourd ou gouffre)": "{n} session(s) to handle (heavy context or runaway)",
  "Démarrage à {k} tokens : alléger le CLAUDE.md de ce projet": "Starts at {k} tokens: trim this project's CLAUDE.md",
@@ -306,5 +304,15 @@
  "La version {v} n'est pas encore chargée. Ferme cette page et rouvre-la.": "Version {v} isn't loaded yet. Close this page and open it again.",
  "Mise à jour installée (version {v}). Autorise à nouveau l'accès complet pour reprendre la collecte.": "Update installed (version {v}). Allow full access again to resume collection.",
  "Première utilisation sur ce PC : autorise l'accès complet pour lire les journaux de Claude Code.": "First use on this PC: allow full access so the app can read Claude Code's logs.",
- "Autoriser": "Allow"
+ "Autoriser": "Allow",
+ "Démarre à {k} tokens avant ton premier message : au début de cette session, lance /context pour voir ce qui pèse (MCP, skills, CLAUDE.md)": "Starts at {k} tokens before your first message: at the start of this session, run /context to see what weighs (MCP, skills, CLAUDE.md)",
+ " et {n} autres": " and {n} more",
+ "Presque toutes tes sessions sont concernées : la cause est commune (MCP, plugins ou skills activés partout, CLAUDE.md de ton dossier utilisateur). Lance /context dans l'une d'elles, puis /doctor et /skill-doctor.": "Almost all your sessions are affected: the cause is shared (MCP, plugins or skills enabled everywhere, the CLAUDE.md in your user folder). Run /context in one of them, then /doctor and /skill-doctor.",
+ "Seuls certains projets sont concernés : regarde le CLAUDE.md et les MCP propres à ces projets, avec /context au début d'une de leurs sessions.": "Only some projects are affected: check those projects' own CLAUDE.md and MCP servers, with /context at the start of one of their sessions.",
+ "Démarrage médian à {k} tokens avant ton premier message. Les plus lourdes : {s}. {c}": "Median startup at {k} tokens before your first message. Heaviest: {s}. {c}",
+ "Sessions qui pèsent le plus cette semaine : {s}.": "Sessions weighing the most this week: {s}.",
+ "Démarrage lourd": "Heavy startup",
+ "Une session démarre au-delà de {k} tokens": "A session starts above {k} tokens",
+ "/context au début de cette session pour voir ce qui pèse": "/context at the start of that session to see what weighs",
+ "{n} session(s) au démarrage lourd": "{n} session(s) with a heavy startup"
 }

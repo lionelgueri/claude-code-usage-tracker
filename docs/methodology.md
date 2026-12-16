@@ -34,6 +34,7 @@ Claude Code can burn through a plan's limit fast: one session with a huge contex
 | Runaway session | ≥ 30% of today's usage (from 2M units) | Watch it, compact it | Red |
 | Heavy context | ≥ 60% of the window or ≥ 400k tokens, active in the last 24 h | `/compact` now; cap `autoCompactWindow` | Orange |
 | High fixed cost | Median startup context ≥ 60k tokens | `/doctor` and `/skill-doctor`, disable unused plugins and MCP, trim CLAUDE.md | Orange |
+| Heavy startup | A session starts above 80k tokens | `/context` at the start of that session to see what weighs | Yellow |
 | Costly pauses | ≥ 3 rebuilds after 5 min idle, ≥ 10% of the cost | Compact before a pause; on credits, `promptCacheTtl` set to `1h` | Yellow |
 | Growing context | Over 20 turns, ≥ 85% increases and ×1.5 | `/clear` then a new session with a handoff note | Yellow |
 | Rebuilt context | Other rebuilds ≥ 20% of the cost (at least 3) | Avoid model or MCP changes mid-task, split | Yellow |
