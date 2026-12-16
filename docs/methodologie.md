@@ -32,9 +32,11 @@ Claude Code peut consommer très vite la limite d'un forfait : une seule session
 | Règle | Déclencheur | Action | Niveau |
 |---|---|---|---|
 | Session gouffre | ≥ 30 % de la consommation du jour (dès 2 M unités) | La surveiller, la compacter | Rouge |
-| Contexte lourd | ≥ 60 % de la fenêtre, activité dans les 24 h | `/compact` maintenant | Orange |
+| Contexte lourd | ≥ 60 % de la fenêtre ou ≥ 400 k tokens, activité dans les 24 h | `/compact` maintenant ; plafonner `autoCompactWindow` | Orange |
+| Coût fixe élevé | Contexte médian de démarrage ≥ 60 k tokens | `/doctor` et `/skill-doctor`, désactiver les plugins et MCP inutiles, alléger CLAUDE.md | Orange |
+| Pauses coûteuses | ≥ 3 reconstructions après 5 min d'inactivité, ≥ 10 % du coût | Compacter avant une pause ; sur crédits, `promptCacheTtl` à `1h` | Jaune |
 | Contexte qui gonfle | Sur 20 tours, ≥ 85 % de hausses et ×1,5 | `/clear` puis nouvelle session avec une note de passation | Jaune |
-| Contexte reconstruit | Reconstructions ≥ 20 % du coût (au moins 3) | Éviter les longues pauses, scinder | Jaune |
+| Contexte reconstruit | Autres reconstructions ≥ 20 % du coût (au moins 3) | Éviter les changements de modèle ou de MCP en cours de tâche, scinder | Jaune |
 | Modèle surdimensionné | Opus ≥ 80 %, réponses < 250 tokens en moyenne | Passer sur Sonnet (`/model`) | Jaune |
 | Tâche terminée | Inactive depuis 3 jours, contexte ≥ 40 % | Archiver | Info |
 | Section concentrée | Section ≥ 50 % de la semaine dont une session ≥ 80 % | Agir d'abord sur cette session | — |

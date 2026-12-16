@@ -88,49 +88,50 @@
 <main>
   <header>
     <div>
-      <h1>Suivi Conso Claude Code</h1>
-      <p class="sub" id="maj">Chargement des données…</p>
+      <h1 data-t>Suivi Conso Claude Code</h1>
+      <p class="sub" id="maj" data-t>Chargement des données…</p>
     </div>
     <div class="actions" id="actions"></div>
   </header>
   <div class="banner" id="banner" hidden></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-vue="tableau" aria-selected="true">Tableau de bord</button>
-    <button role="tab" data-vue="reglages" aria-selected="false">Réglages</button>
-    <button role="tab" data-vue="methodo" aria-selected="false">Méthodologie</button>
+    <button role="tab" data-vue="tableau" aria-selected="true" data-t>Tableau de bord</button>
+    <button role="tab" data-vue="reglages" aria-selected="false" data-t>Réglages</button>
+    <button role="tab" data-vue="methodo" aria-selected="false" data-t>Méthodologie</button>
   </nav>
 
   <div id="vue-tableau">
     <div class="kpis" id="kpis"></div>
 
-    <section class="block"><h2>Santé de la collecte</h2><div class="sante" id="sante"></div></section>
+    <section class="block"><h2 data-t>Santé de la collecte</h2><div class="sante" id="sante"></div></section>
 
     <section class="block charts">
-      <div class="card wide"><h2>Consommation par semaine</h2><div class="legend" id="lg-sem"></div><div class="chart" id="ch-sem"></div></div>
-      <div class="card"><h2>Consommation par jour (60 jours)</h2><div class="legend" id="lg-jour"></div><div class="chart" id="ch-jour"></div></div>
-      <div class="card"><h2>Par mois et par modèle</h2><div class="legend" id="lg-mod"></div><div class="chart" id="ch-mod"></div></div>
+      <div class="card wide"><h2 data-t>Consommation par semaine</h2><div class="legend" id="lg-sem"></div><div class="chart" id="ch-sem"></div></div>
+      <div class="card"><h2 data-t>Consommation par jour (60 jours)</h2><div class="legend" id="lg-jour"></div><div class="chart" id="ch-jour"></div></div>
+      <div class="card"><h2 data-t>Par mois et par modèle</h2><div class="legend" id="lg-mod"></div><div class="chart" id="ch-mod"></div></div>
     </section>
 
     <section class="block two">
-      <div class="card"><h2>Alertes</h2><ul class="list" id="alertes"></ul></div>
-      <div class="card"><h2>3 actions prioritaires</h2><ul class="list" id="top3"></ul></div>
+      <div class="card"><h2 data-t>Alertes</h2><ul class="list" id="alertes"></ul></div>
+      <div class="card"><h2 data-t>3 actions prioritaires</h2><ul class="list" id="top3"></ul></div>
     </section>
 
-    <section class="block card"><h2>Par section</h2><div class="tablewrap" id="t-sections"></div></section>
-    <section class="block card"><h2>Sessions des 30 derniers jours</h2><div class="tablewrap" id="t-sessions"></div></section>
+    <section class="block card"><h2 data-t>Par section</h2><div class="tablewrap" id="t-sections"></div></section>
+    <section class="block card"><h2 data-t>Sessions des 30 derniers jours</h2><div class="tablewrap" id="t-sessions"></div></section>
   </div>
 
   <div id="vue-reglages" hidden>
     <div class="card"><form class="reg" id="form-reg"></form>
-      <div class="actions" style="margin-top:14px"><button class="primary" id="btn-save" type="button">Enregistrer</button><span class="muted small" id="save-msg"></span></div>
+      <div class="actions" style="margin-top:14px"><button class="primary" id="btn-save" type="button" data-t>Enregistrer</button><span class="muted small" id="save-msg"></span></div>
     </div>
   </div>
 
   <div id="vue-methodo" class="methodo" hidden></div>
 
-  <footer>Projet indépendant, non affilié à Anthropic. Les montants sont des équivalents API calculés par ccusage, pas des factures. Seuls des chiffres, des titres de session et des noms de section sont enregistrés ; le contenu des conversations ne quitte jamais le PC. <span id="ver"></span></footer>
+  <footer><span data-t>Projet indépendant, non affilié à Anthropic. Les montants sont des équivalents API calculés par ccusage, pas des factures. Seuls des chiffres, des titres de session et des noms de section sont enregistrés ; le contenu des conversations ne quitte jamais le PC.</span> <span id="ver"></span></footer>
 </main>
 
+<script type="application/json" id="locales">{"en":{"Suivi Conso Claude Code":"Claude Code Usage Tracker","Chargement des données…":"Loading data…","Tableau de bord":"Dashboard","Réglages":"Settings","Méthodologie":"Methodology","Santé de la collecte":"Collection health","Consommation par semaine":"Usage by week","Consommation par jour (60 jours)":"Usage by day (60 days)","Par mois et par modèle":"By month and model","Alertes":"Alerts","3 actions prioritaires":"Top 3 actions","Par section":"By section","Sessions des 30 derniers jours":"Sessions in the last 30 days","Enregistrer":"Save","Projet indépendant, non affilié à Anthropic. Les montants sont des équivalents API calculés par ccusage, pas des factures. Seuls des chiffres, des titres de session et des noms de section sont enregistrés ; le contenu des conversations ne quitte jamais le PC.":"Independent project, not affiliated with Anthropic. Amounts are API-equivalent costs computed by ccusage, not bills. Only numbers, session titles and section names are stored; conversation content never leaves the PC.","Autres":"Other","Non détaillé":"Not broken down","Dossier {d}":"Folder {d}","inconnu":"unknown","Pèse {p} de la consommation du jour : la surveiller ou la compacter":"Accounts for {p} of today's usage: watch it or compact it","Contexte à {p} de la fenêtre : /compact maintenant":"Context at {p} of the window: /compact now","{k} tokens renvoyés à chaque tour : /compact maintenant, et plafonne l'auto-compaction (autoCompactWindow : {seuil})":"{k} tokens resent on every turn: /compact now, and cap auto-compaction (autoCompactWindow: {seuil})","Contexte ×{x} sur {n} tours : /clear puis nouvelle session avec une note de passation":"Context ×{x} over {n} turns: /clear, then a new session with a handoff note","{n} reconstructions du cache après une pause ({p} du coût) : compacte avant de t'absenter ; sur crédits, règle promptCacheTtl à 1h":"{n} cache rebuilds after a pause ({p} of the cost): compact before stepping away; on usage credits, set promptCacheTtl to 1h","Contexte reconstruit {n} fois ({p} du coût) : éviter les changements de modèle ou de MCP en cours de tâche, ou scinder":"Context rebuilt {n} times ({p} of the cost): avoid switching models or MCP servers mid-task, or split","Opus pour des réponses courtes ({n} tokens en moyenne) : passer sur Sonnet avec /model":"Opus for short answers ({n} tokens on average): switch to Sonnet with /model","Inactive depuis {n} jours avec un gros contexte : l'archiver, et repartir d'une nouvelle session si besoin":"Idle for {n} days with a large context: archive it, and start a fresh session if needed","Toutes les sessions":"All sessions","Coût fixe de {k} tokens avant ton premier message : lance /doctor et /skill-doctor, désactive les plugins et MCP inutiles, allège CLAUDE.md":"Fixed cost of {k} tokens before your first message: run /doctor and /skill-doctor, disable unused plugins and MCP servers, trim CLAUDE.md","Concentrée à {p} sur « {s} » : agir d'abord sur cette session":"{p} concentrated on \"{s}\": act on that session first","{n} session(s) à traiter (contexte lourd ou gouffre)":"{n} session(s) to handle (heavy context or runaway)","Démarrage à {k} tokens : alléger le CLAUDE.md de ce projet":"Starts at {k} tokens: trim this project's CLAUDE.md","Collecte réussie":"Collection succeeded","Dernière collecte en échec : {e}":"Last collection failed: {e}","erreur inconnue":"unknown error","Aucune collecte depuis {n} h : application fermée sur ce PC ?":"No collection for {n} h: is the app closed on this PC?","Aucune collecte depuis {n} jours : application fermée sur ce PC ?":"No collection for {n} days: is the app closed on this PC?","Session gouffre":"Runaway session","Semaine au-dessus du rythme":"Week above pace","Projection {v}, soit ×{x} la moyenne des 4 semaines précédentes":"Projection {v}, ×{x} the average of the previous 4 weeks","Limite hebdomadaire":"Weekly limit","{p} de la limite de la semaine utilisés":"{p} of this week's limit used","Plafond de crédits":"Credit cap","{v} dépensés sur {l} ce mois":"{v} spent of {l} this month","Collecte en échec":"Collection failed","Coût fixe élevé":"High fixed cost","Contexte lourd":"Heavy context","il y a {n} min":"{n} min ago","il y a {n} h":"{n} h ago","il y a {n} j":"{n} d ago","Version {v}.":"Version {v}.","Aucune collecte pour l'instant.":"No collection yet.","Lance la première collecte avec le bouton « Actualiser ».":"Run the first collection with the \"Refresh\" button.","Installe l'application sur chaque PC qui utilise Claude Code, puis lance une collecte depuis l'application.":"Install the app on every PC that uses Claude Code, then run a collection from the app.","Dernière collecte {r} · {n} machine(s) · montants en équivalent API ($)":"Last collection {r} · {n} machine(s) · API-equivalent amounts ($)","Aujourd'hui":"Today","Toutes machines":"All machines","Semaine":"Week","Projection {v}":"Projection {v}","Rythme de la semaine":"Weekly pace","Moyenne 4 semaines : {v}":"4-week average: {v}","Historique insuffisant":"Not enough history","Mois en cours":"This month","Équivalent API":"API equivalent","Bloc de 5 h":"5-hour block","Projection du bloc : {v}":"Block projection: {v}","Aucun bloc actif":"No active block","Réinitialisation {d}":"Resets {d}","relevé {r}":"read {r}","À saisir dans Réglages":"Enter it in Settings","Crédits du mois":"Credits this month","Plafond {v}":"Cap {v}","Plafond à saisir dans Réglages":"Enter your cap in Settings","Forfait {f}":"{f} plan","{v}/mois · valeur tirée ce mois":"{v}/month · value drawn this month","coût réel {v}":"actual cost {v}","Collecte {d} · {n} sessions · {s} sections · v{v}":"Collected {d} · {n} sessions · {s} sections · v{v}","Graphique indisponible (bibliothèque non chargée).":"Chart unavailable (library not loaded).","Total : {v}":"Total: {v}","Aucune activité":"No activity","Projection : {v}":"Projection: {v}","Projection":"Projection","Moyenne 4 semaines":"4-week average","Semaine du {d}":"Week of {d}","Consommation par jour":"Usage by day","Consommation par mois et par modèle":"Usage by month and model","Aucune alerte.":"No alerts.","≈ {v}/jour":"≈ {v}/day","Rien de prioritaire : aucune règle ne chiffre d'économie aujourd'hui.":"Nothing urgent: no rule estimates a saving today.","Aucune session sur 30 jours.":"No sessions in the last 30 days.","Section ou dossier":"Section or folder","Section Desktop":"Desktop section","Sans section":"No section","Machine":"Machine","Part de la semaine":"Share of the week","Tendance":"Trend","Coût 30 j":"30-day cost","Démarrage":"Startup","Sessions":"Sessions","Session principale":"Main session","Recommandation":"Recommendation","Session":"Session","(archivée)":"(archived)","Contexte":"Context","{p} de {f}":"{p} of {f}","Tours":"Turns","Dernière activité":"Last activity","* Coût estimé au prorata des tokens, ccusage n'ayant pas détaillé cette session.":"* Cost estimated pro rata to tokens, as ccusage did not break this session down.","Langue, forfait et collecte":"Language, plan and collection","Langue de l'interface":"Interface language","Noms des machines":"Machine names","Les machines apparaissent après leur première collecte.":"Machines appear after their first collection.","Nom affiché pour {h}":"Display name for {h}","Compte Claude (relevé manuel)":"Claude account (manual entry)","Aucune interface officielle ne donne ces valeurs à un programme : recopie-les depuis la page Utilisation de Claude.":"No official interface gives these values to a program: copy them from Claude's Usage page.","Dernier relevé : {r}.":"Last entry: {r}.","manuel":"manual","aucun":"none","Seuils des règles (avancé)":"Rule thresholds (advanced)","Défaut : {v}":"Default: {v}","Base indisponible.":"Database unavailable.","Enregistré.":"Saved.","Échec : {e}":"Failed: {e}","1. Le besoin":"1. The need","Claude Code peut consommer très vite la limite d'un forfait sans signe avant-coureur : une seule session au contexte énorme suffit. Cet outil rend la consommation visible, en explique les causes et dit quoi faire, dans quel ordre, avant d'atteindre la limite. Il s'utilise directement dans Claude, sans serveur ni compte supplémentaire.":"Claude Code can burn through a plan's limit very quickly without warning: one session with a huge context is enough. This tool makes usage visible, explains its causes and tells you what to do, in order, before you hit the limit. It runs right inside Claude, with no server or extra account.","2. Comment ça marche":"2. How it works","Journaux Claude Code":"Claude Code logs","sur chaque PC":"on each PC","Application installée":"Installed app","ccusage + lecture des compteurs":"ccusage + counter reading","Base de l'artefact":"Artifact database","une ligne par machine":"one row per machine","dans Claude, partout":"in Claude, everywhere","3. Ce qui est lu, et ce qui ne l'est jamais":"3. What is read, and what never is","Journaux des sessions":"Session logs","Compteurs de tokens, modèle et horodatage de chaque réponse. Le texte n'est jamais extrait.":"Token counters, model and timestamp of each response. The text is never extracted.","ccusage (version figée 20.1.3)":"ccusage (pinned version 20.1.3)","lancé par npx, télémétrie coupée":"run through npx, telemetry off","Coût en équivalent API par jour et par modèle, bloc de 5 h en cours, coût par session":"API-equivalent cost per day and model, current 5-hour block, cost per session","Métadonnées Desktop":"Desktop metadata","dossier Claude › claude-code-sessions":"Claude folder › claude-code-sessions","Titre et statut archivé de chaque session":"Title and archived status of each session","Sections de la barre latérale":"Sidebar sections","Section de chaque session (format interne non documenté ; à défaut, regroupement par dossier)":"Section of each session (undocumented internal format; falls back to folders)","Sont enregistrés dans la base de l'artefact : des chiffres, des titres de session, des noms de section et de dossier, le nom et le système de chaque PC. La base est privée, rattachée à ton compte Claude. Le contenu des conversations, le code et les fichiers de travail ne quittent jamais le PC.":"The artifact database stores numbers, session titles, section and folder names, and each PC's name and system. The database is private, tied to your Claude account. Conversation content, code and work files never leave the PC.","4. Indicateurs":"4. Metrics","Équivalent API ($)":"API equivalent ($)","Ce que coûterait la même consommation au tarif public de l'API (calcul ccusage). Ce n'est pas une facture, mais une mesure comparable d'un jour, d'une session ou d'une machine à l'autre.":"What the same usage would cost at public API prices (computed by ccusage). Not a bill, but a measure you can compare across days, sessions and machines.","Semaine et projection":"Week and projection","Du lundi au dimanche, heure locale. La projection extrapole la semaine en cours selon la part déjà écoulée.":"Monday to Sunday, local time. The projection extrapolates the current week from the share already elapsed.","Projection divisée par la moyenne des 4 semaines complètes précédentes. Au-dessus de 1, la semaine consomme plus que d'habitude.":"Projection divided by the average of the previous 4 full weeks. Above 1, the week uses more than usual.","Fenêtre de 5 heures suivie par ccusage : coût par heure et projection du bloc en cours.":"5-hour window tracked by ccusage: cost per hour and projection of the current block.","Tokens envoyés au modèle à la dernière réponse : c'est ce qui est renvoyé à chaque tour. Rapporté à la fenêtre estimée du modèle (200 k ou 1 M).":"Tokens sent to the model at the last response: what gets resent on every turn. Measured against the model's estimated window (200k or 1M).","Démarrage (coût fixe)":"Startup (fixed cost)","Contexte de la première réponse d'une session : CLAUDE.md, skills, plugins et outils MCP envoyés avant ton premier message, puis renvoyés à chaque tour.":"Context of a session's first response: CLAUDE.md, skills, plugins and MCP tools sent before your first message, then resent on every turn.","Contexte reconstruit":"Rebuilt context","Réponse où plus de la moitié du contexte est réécrite dans le cache (après une pause, une compaction ou un changement de modèle ou de MCP), beaucoup plus chère qu'une relecture.":"A response where more than half the context is rewritten to the cache (after a pause, a compaction, or a model or MCP change), far more expensive than a cache read.","Pause coûteuse":"Costly pause","Reconstruction qui suit 5 minutes ou plus d'inactivité : le cache avait expiré. Sur crédits d'utilisation, Claude Code passe le cache à 5 minutes au lieu d'une heure.":"A rebuild after 5 minutes or more of inactivity: the cache had expired. On usage credits, Claude Code drops the cache to 5 minutes instead of one hour.","Unités pondérées":"Weighted units","Tokens pondérés par leur coût relatif (entrée 1, sortie 5, écriture de cache 1,25, lecture de cache 0,1), pour comparer les sessions entre elles.":"Tokens weighted by relative cost (input 1, output 5, cache write 1.25, cache read 0.1), to compare sessions with one another.","Limite hebdomadaire et crédits":"Weekly limit and credits","Valeurs du compte Claude, sans interface officielle pour un programme : saisies dans Réglages, ou écrites par une tâche planifiée Claude.":"Claude account values, with no official interface for programs: entered in Settings, or written by a Claude scheduled task.","Valeur tirée du forfait":"Value drawn from the plan","Équivalent API du mois divisé par le prix du forfait.":"The month's API equivalent divided by the plan price.","5. Recommandations":"5. Recommendations","Ce sont des indices, pas des certitudes : chaque règle affiche le chiffre qui la déclenche. Les économies sont des estimations en dollars par jour, au coût moyen observé de tes sessions. Les seuils se règlent dans l'onglet Réglages.":"These are hints, not certainties: each rule shows the number that triggers it. Savings are estimates in dollars per day, at the average cost observed in your sessions. Thresholds can be tuned in the Settings tab.","Plus de {p} de la consommation du jour (à partir de {u} M unités)":"More than {p} of today's usage (from {u}M units)","La surveiller, la compacter":"Watch it, compact it","Rouge":"Red","Contexte au-delà de {p} de la fenêtre, ou de {k} tokens, activité dans les {h} h":"Context above {p} of the window, or above {k} tokens, active in the last {h} h","/compact maintenant ; plafonner l'auto-compaction (autoCompactWindow)":"/compact now; cap auto-compaction (autoCompactWindow)","Orange":"Orange","Contexte médian de démarrage au-delà de {k} tokens":"Median startup context above {k} tokens","/doctor et /skill-doctor ; désactiver les plugins et MCP inutiles ; alléger CLAUDE.md":"/doctor and /skill-doctor; disable unused plugins and MCP servers; trim CLAUDE.md","Contexte qui gonfle":"Growing context","Sur {n} tours, au moins {p} de hausses et ×{x}":"Over {n} turns, at least {p} increases and ×{x}","/clear puis nouvelle session avec une note de passation":"/clear, then a new session with a handoff note","Jaune":"Yellow","Pauses coûteuses":"Costly pauses","Au moins {n} reconstructions après une pause, plus de {p} du coût":"At least {n} rebuilds after a pause, more than {p} of the cost","Compacter avant une pause ; sur crédits, promptCacheTtl à 1h":"Compact before a pause; on credits, promptCacheTtl set to 1h","Autres reconstructions au-delà de {p} du coût de la session":"Other rebuilds above {p} of the session's cost","Éviter les changements de modèle ou de MCP en cours de tâche, scinder":"Avoid model or MCP changes mid-task, split","Modèle surdimensionné":"Oversized model","Opus au-delà de {p}, réponses de moins de {n} tokens en moyenne":"Opus above {p}, answers under {n} tokens on average","Passer sur Sonnet (/model)":"Switch to Sonnet (/model)","Tâche terminée":"Finished task","Inactive depuis {n} jours, contexte d'au moins {p}":"Idle for {n} days, context of at least {p}","Archiver":"Archive","Info":"Info","Section concentrée":"Concentrated section","Section à {p} ou plus de la semaine, dont une session à {q} ou plus":"Section at {p} or more of the week, with one session at {q} or more","Agir d'abord sur cette session":"Act on that session first","Projection au-delà de ×{x} la moyenne des 4 semaines":"Projection above ×{x} the 4-week average","Alerte":"Alert","Limite et crédits":"Limit and credits","Limite hebdomadaire à {q} ; crédits à {p} du plafond":"Weekly limit at {q}; credits at {p} of the cap","6. Santé de la collecte":"6. Collection health","Vert : collecte récente et réussie. Jaune : collecte partielle (avertissement). Orange : aucune collecte depuis plus de {h} h pendant la plage de collecte, souvent parce que l'application est fermée sur ce PC. Rouge : la dernière collecte a échoué.":"Green: recent, successful collection. Yellow: partial collection (warning). Orange: no collection for more than {h} h during the collection window, often because the app is closed on that PC. Red: the last collection failed.","7. Limites connues":"7. Known limits","Base indisponible : connecte-toi à Claude.":"Database unavailable: sign in to Claude.","La base ne répond pas pour l'instant…":"The database isn't responding yet…","L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).":"Full access is needed to read this PC's logs (state: {e}).","Gérer les permissions":"Manage permissions","Le collecteur n'a rien renvoyé (code {c}).":"The collector returned nothing (code {c}).","Collecte en échec : {e}":"Collection failed: {e}","Actualisation en cours…":"Refreshing…","Actualiser":"Refresh","Installer comme application":"Install as app","Ouvrir l'application":"Open the app","Actualisation…":"Refreshing…","Actualisation impossible : {e}":"Refresh failed: {e}","Actualiser maintenant":"Refresh now","Afficher":"Show","Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code.":"First use on this PC: click \"Refresh\" and allow full access to read Claude Code's logs.","Ici, « Actualiser » relit les dernières collectes de tes PC. Pour collecter sur ce PC, installe l'artefact comme application.":"Here, \"Refresh\" reloads your PCs' latest collections. To collect on this PC, install the artifact as an app.","Le même artefact s'ouvre de deux façons. Dans Claude (panneau, navigateur, téléphone), il affiche les données. Installé comme application depuis Claude Desktop, il peut en plus lire le disque du PC et lancer ccusage : c'est lui qui collecte.":"The same artifact opens two ways. Inside Claude (panel, browser, phone), it shows the data. Installed as an app from Claude Desktop, it can also read the PC's disk and run ccusage: it does the collecting.","Chaque PC où l'application est installée ajoute sa propre ligne dans la base. Les données de toutes les machines s'additionnent automatiquement.":"Each PC where the app is installed adds its own row to the database. Data from all machines adds up automatically.","La collecte se lance à l'ouverture de l'application, toutes les {n} minutes tant qu'elle reste ouverte (icône dans la zone de notification), ou à la demande.":"Collection runs when the app opens, every {n} minutes while it stays open (tray icon), or on demand.","La collecte n'a lieu que lorsque l'application est ouverte sur le PC. ccusage relit tout l'historique disponible à chaque fois : un PC resté fermé rattrape son retard à la collecte suivante.":"Collection only happens while the app is open on the PC. ccusage rereads all available history each time: a PC that was off catches up on the next collection.","Claude Code efface ses journaux après 30 jours par défaut (réglage cleanupPeriodDays). Les totaux journaliers déjà collectés sont conservés dans la base.":"Claude Code deletes its logs after 30 days by default (cleanupPeriodDays setting). Daily totals already collected stay in the database.","Titres et sections viennent de fichiers internes de Claude Desktop, propres à chaque PC et non synchronisés entre machines.":"Titles and sections come from Claude Desktop's internal files, specific to each PC and not synced between machines.","Les sessions Cloud, le chat claude.ai et Cowork n'écrivent pas de journaux locaux : ils ne sont pas comptés.":"Cloud sessions, claude.ai chat and Cowork write no local logs: they are not counted.","À chaque nouvelle version de l'artefact, l'application redemande l'accès complet.":"After each new artifact version, the app asks for full access again.","Les seuils de départ sont prudents : à ajuster après quelques semaines d'usage.":"The default thresholds are cautious: tune them after a few weeks of use.","Source":"Source","Emplacement":"Location","Ce qui en est extrait":"What is extracted","Indicateur":"Metric","Définition":"Definition","Règle":"Rule","Déclencheur":"Trigger","Action":"Action","Niveau":"Level","Forfait":"Plan","API (sans forfait)":"API (no plan)","Prix du forfait ($/mois)":"Plan price ($/month)","Prix facturé dans ta devise (optionnel)":"Price billed in your currency (optional)","Sert à convertir en dollars les montants relevés en devise locale":"Used to convert amounts entered in local currency into dollars","Devise locale":"Local currency","Plafond mensuel de crédits supplémentaires ($)":"Monthly cap on extra usage credits ($)","Alerte à 90 %":"Alert at 90%","Collecte automatique quand l'application est ouverte":"Automatic collection while the app is open","Intervalle de collecte (minutes)":"Collection interval (minutes)","Collecte à partir de (heure)":"Collect from (hour)","Jusqu'à (heure)":"Until (hour)","Notifications des alertes rouges":"Notifications for red alerts","Limite hebdomadaire utilisée (%)":"Weekly limit used (%)","Lu dans Réglages > Utilisation de Claude":"Read in Claude's Settings > Usage","Prochaine réinitialisation":"Next reset","Crédits dépensés ce mois":"Credits spent this month","Solde de crédits":"Credit balance","Devise de ces montants":"Currency of these amounts","Session gouffre : part du jour (0-1)":"Runaway session: share of the day (0-1)","Session gouffre : unités minimales du jour":"Runaway session: minimum units for the day","Contexte lourd : part de la fenêtre (0-1)":"Heavy context: share of the window (0-1)","Contexte lourd : activité récente (h)":"Heavy context: recent activity (h)","Contexte lourd : seuil absolu (tokens)":"Heavy context: absolute threshold (tokens)","Contexte qui gonfle : nombre de tours":"Growing context: number of turns","Contexte qui gonfle : part de hausses (0-1)":"Growing context: share of increases (0-1)","Contexte qui gonfle : croissance minimale (×)":"Growing context: minimum growth (×)","Contexte reconstruit : part du coût (0-1)":"Rebuilt context: share of the cost (0-1)","Pauses coûteuses : part du coût (0-1)":"Costly pauses: share of the cost (0-1)","Pauses coûteuses : nombre minimal":"Costly pauses: minimum count","Coût fixe : contexte de démarrage (tokens)":"Fixed cost: startup context (tokens)","Modèle surdimensionné : part d'Opus (0-1)":"Oversized model: Opus share (0-1)","Modèle surdimensionné : sortie moyenne max (tokens)":"Oversized model: max average output (tokens)","Tâche terminée : inactivité (jours)":"Finished task: inactivity (days)","Tâche terminée : part de la fenêtre (0-1)":"Finished task: share of the window (0-1)","Alerte semaine : projection / moyenne (×)":"Week alert: projection / average (×)","Santé : retard toléré (h)":"Health: allowed delay (h)","Taille après /compact (0-1)":"Size after /compact (0-1)","Section concentrée : part de la semaine (0-1)":"Concentrated section: share of the week (0-1)","Section concentrée : part de la session principale (0-1)":"Concentrated section: main session share (0-1)","Alerte limite hebdomadaire (%)":"Weekly limit alert (%)","Alerte crédits : part du plafond (0-1)":"Credits alert: share of the cap (0-1)","Automatique (langue de l'appareil)":"Automatic (device language)"}}</script>
 <script type="text/plain" id="collector-src">// Suivi Conso Claude Code — collecteur local (exécuté par l'application installée).
 // Lit uniquement des compteurs : tokens, modèles, horodatages, titres et sections des sessions.
 // Le texte des conversations n'est jamais extrait ni renvoyé.
@@ -141,7 +142,7 @@ const os = require('os');
 const readline = require('readline');
 const { execSync } = require('child_process');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CCUSAGE = process.env.SCC_CCUSAGE || 'ccusage@20.1.3';
 const SKIP_CCUSAGE = process.env.SCC_SKIP_CCUSAGE === '1';
 const HOME = os.homedir();
@@ -274,7 +275,8 @@ function fenetreDe(modele, maxCtx) {
   return /opus-5|sonnet-5|fable|mythos|\[1m\]/i.test(modele || '') ? 1000000 : 200000;
 }
 async function analyserSession(fichier) {
-  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, parModele: {}, dossier: null };
+  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, unitsPause30j: 0, pauses30j: 0, ctxDepart: 0, parModele: {}, dossier: null };
+  let dernierMs = 0;
   const vus = new Set();
   let ctxTour = 0;
   const rl = readline.createInterface({ input: fs.createReadStream(fichier, { encoding: 'utf8' }), crlfDelay: Infinity });
@@ -308,9 +310,16 @@ async function analyserSession(fichier) {
     if (!s.premiere || iso < s.premiere) s.premiere = iso;
     if (!s.derniere || iso > s.derniere) s.derniere = iso;
     const ms = t.getTime();
+    if (!s.ctxDepart) s.ctxDepart = ctx;
+    const apresPause = dernierMs && ms - dernierMs >= 5 * 60000;
+    dernierMs = Math.max(dernierMs, ms);
     if (ms >= limite30) {
       s.units30j += unites; s.cacheRead30j += cr; s.cacheCreate30j += cc;
-      if (cc >= 20000 && cc >= 0.5 * ctx) { s.reconstructions30j++; s.unitsReconstruction30j += cc * W.cc; }
+      if (cc >= 20000 && cc >= 0.5 * ctx) {
+        s.reconstructions30j++; s.unitsReconstruction30j += cc * W.cc;
+        // Reconstruction après une pause de 5 minutes ou plus : le cache avait expiré.
+        if (apresPause) { s.pauses30j++; s.unitsPause30j += cc * W.cc; }
+      }
       const mod = m.model || 'inconnu';
       s.parModele[mod] = (s.parModele[mod] || 0) + unites;
     }
@@ -351,6 +360,7 @@ async function collecteSessions(meta, couts) {
           sortieMoyenne: Math.round(s.sommeSortie / s.reponses), units30j: Math.round(s.units30j), unitsJour: Math.round(s.unitsJour), unitsSem: Math.round(s.unitsSem), unitsSemPrec: Math.round(s.unitsSemPrec),
           cacheRead30j: s.cacheRead30j, cacheCreate30j: s.cacheCreate30j, reconstructions30j: s.reconstructions30j,
           partReconstruction: Math.round((s.unitsReconstruction30j / total) * 100) / 100,
+          pauses30j: s.pauses30j, partPause: Math.round((s.unitsPause30j / total) * 100) / 100, ctxDepart: s.ctxDepart,
           partOpus: Math.round((opus / total) * 100) / 100,
           modeles: Object.fromEntries(Object.entries(s.parModele).map(([k, v]) => [k, Math.round(v / total * 100) / 100])),
           reponsesParJour: Math.round(s.reponses / Math.min(joursActifs, JOURS_FENETRE) * 10) / 10,
@@ -386,15 +396,19 @@ async function collecteSessions(meta, couts) {
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.1.3";
+const VERSION_APP = "0.2.0";
 const DEFAUTS = {
+  langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
   nomsMachines: {}, collecteAuto: true, intervalleMin: 60, heureDebut: 7, heureFin: 22, notifications: true,
   seuils: {
     gouffrePartJour: 0.3, gouffreMinUnitesJour: 2000000,
     contexteLourdPct: 0.6, contexteLourdActiviteH: 24,
+    contexteAbsoluTokens: 400000,
     gonflementTours: 20, gonflementPartHausses: 0.85, gonflementCroissanceMin: 1.5,
     reconstructionPart: 0.2,
+    pausePart: 0.1, pauseMin: 3,
+    coutFixeTokens: 60000,
     opusPartCout: 0.8, sortieMoyenneCourte: 250,
     termineeInactiviteJ: 3, termineeContextePct: 0.4,
     projectionSemaineFacteur: 1.5, santeRetardH: 2, compactionRatio: 0.3,
@@ -404,6 +418,32 @@ const DEFAUTS = {
 };
 const W_CR = 0.1;
 const NIVEAUX = { rouge: 4, orange: 3, jaune: 2, info: 1 };
+const CTX_SOBRE = 30000; // contexte de démarrage d'une session sobre, pour estimer le surcoût fixe
+
+// ----- Traduction : le français est la langue source, les autres langues sont dans DICT[langue][texte français].
+let LANGUE = "fr";
+let LOC = "fr-FR";
+const DICT = {};
+function definirLangue(choix, dicts, navigateur) {
+  Object.assign(DICT, dicts || {});
+  const nav = String(navigateur || "fr").slice(0, 2).toLowerCase();
+  const l = !choix || choix === "auto" ? nav : choix;
+  LANGUE = l === "fr" || DICT[l] ? l : "en";
+  if (!DICT[LANGUE] && LANGUE !== "fr") LANGUE = "fr";
+  LOC = LANGUE === "fr" ? "fr-FR" : LANGUE === "en" ? "en-US" : LANGUE;
+  return LANGUE;
+}
+function t(fr, p) {
+  let s = (LANGUE !== "fr" && DICT[LANGUE] && DICT[LANGUE][fr]) || fr;
+  if (p) s = s.replace(/\{(\w+)\}/g, (_, k) => (p[k] == null ? "" : String(p[k])));
+  return s;
+}
+function guil(x) { return LANGUE === "fr" ? "« " + x + " »" : "\u201c" + x + "\u201d"; }
+function dp() { return LANGUE === "fr" ? " : " : ": "; }
+function num(v, d) { return v == null || !isFinite(v) ? "—" : Number(v).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+function fmtUsd(v, d) { if (v == null || !isFinite(v)) return "—"; const n = num(v, d ?? 2); return LANGUE === "fr" ? n + " $" : "$" + n; }
+function pct(v) { return v == null || !isFinite(v) ? "—" : LANGUE === "fr" ? Math.round(v * 100) + " %" : Math.round(v * 100) + "%"; }
+function ktok(v) { return v == null ? "—" : v >= 1e6 ? num(v / 1e6, 1) + " M" : num(v / 1e3, 0) + " k"; }
 
 function reglagesComplets(r) {
   const x = Object.assign({}, DEFAUTS, r || {});
@@ -416,6 +456,7 @@ const jourLocal = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + p
 const dateDe = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const lundiDe = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const ajoute = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const mediane = (xs) => { const a = xs.filter((x) => x > 0).sort((p, q) => p - q); return a.length ? a[Math.floor((a.length - 1) / 2)] : 0; };
 
 // Jours par machine : historique conservé + dernière collecte (prioritaire).
 function joursParMachine(consoDocs, histDocs) {
@@ -457,17 +498,18 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
   for (let i = 59; i >= 0; i--) { const d = jourLocal(ajoute(now, -i)); const r = { x: d, total: 0 }; for (const m of noms) { r[m] = coutJour(m, d); r.total += r[m]; } jours60.push(r); }
 
   // --- Mois et modèles (4 derniers mois) ---
+  const AUTRES = t("Autres");
   const moisCles = [];
   for (let i = 3; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); moisCles.push(d.getFullYear() + "-" + pad(d.getMonth() + 1)); }
   const parModeleMois = {}; const totModele = {};
   for (const m of noms) for (const [d, v] of Object.entries(jours[m] || {})) {
     const mk = d.slice(0, 7); if (!moisCles.includes(mk)) continue;
-    const mods = Object.keys(v.modeles || {}).length ? v.modeles : { "Non détaillé": v.cout };
+    const mods = Object.keys(v.modeles || {}).length ? v.modeles : { [t("Non détaillé")]: v.cout };
     for (const [mod, c] of Object.entries(mods)) { const n = nomModele(mod); parModeleMois[mk] = parModeleMois[mk] || {}; parModeleMois[mk][n] = (parModeleMois[mk][n] || 0) + (+c || 0); totModele[n] = (totModele[n] || 0) + (+c || 0); }
   }
   const topMods = Object.entries(totModele).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  const modKeys = topMods.slice(0, 5); if (topMods.length > 5) modKeys.push("Autres");
-  const mois = moisCles.map((mk) => { const r = { x: mk, total: 0 }; for (const k of modKeys) r[k] = 0; for (const [n, c] of Object.entries(parModeleMois[mk] || {})) { const k = modKeys.includes(n) ? n : "Autres"; r[k] += c; r.total += c; } return r; });
+  const modKeys = topMods.slice(0, 5); if (topMods.length > 5) modKeys.push(AUTRES);
+  const mois = moisCles.map((mk) => { const r = { x: mk, total: 0 }; for (const k of modKeys) r[k] = 0; for (const [n, c] of Object.entries(parModeleMois[mk] || {})) { const k = modKeys.includes(n) ? n : AUTRES; r[k] += c; r.total += c; } return r; });
   const moisCourant = mois[mois.length - 1].total;
 
   // --- Bloc de 5 h ---
@@ -495,100 +537,132 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
   const recos = [];
   for (const s of toutes) {
     s.nom = s.titre || (s.dossier ? s.dossier + " · " + String(s.id).slice(0, 8) : String(s.id).slice(0, 8));
-    s.groupe = s.section || ("Dossier " + (s.dossier || "inconnu"));
+    s.groupe = s.section || t("Dossier {d}", { d: s.dossier || t("inconnu") });
     s.typeGroupe = s.section ? "section" : "dossier";
     s.contextePct = s.fenetre ? s.contexteActuel / s.fenetre : 0;
     s.partJour = unitsJourTotal ? (s.unitsJour || 0) / unitsJourTotal : 0;
     const inactifH = s.derniere ? (now - new Date(s.derniere)) / 3600000 : Infinity;
+    const rpj = s.reponsesParJour || 0;
     const r = [];
     const ajouter = (regle, niveau, message, chiffre, eco) => r.push({ regle, niveau, message, chiffre, ecoUsdJour: Math.max(0, eco * dollarParUnite) });
     if (s.partJour >= S.gouffrePartJour && unitsJourTotal >= S.gouffreMinUnitesJour)
-      ajouter("gouffre", "rouge", `Pèse ${Math.round(s.partJour * 100)} % de la consommation du jour : la surveiller ou la compacter`, s.partJour, 0);
-    if (s.contextePct >= S.contexteLourdPct && inactifH <= S.contexteLourdActiviteH)
-      ajouter("contexte-lourd", "orange", `Contexte à ${Math.round(s.contextePct * 100)} % de la fenêtre : /compact maintenant`, s.contextePct, s.contexteActuel * (1 - S.compactionRatio) * W_CR * (s.reponsesParJour || 0));
-    const t = (s.tendance || []).slice(-(S.gonflementTours + 1));
-    if (t.length >= S.gonflementTours && t[0] > 0) {
-      let hausses = 0; for (let i = 1; i < t.length; i++) if (t[i] > t[i - 1]) hausses++;
-      const part = hausses / (t.length - 1), crois = t[t.length - 1] / t[0];
+      ajouter("gouffre", "rouge", t("Pèse {p} de la consommation du jour : la surveiller ou la compacter", { p: pct(s.partJour) }), s.partJour, 0);
+    const lourd = s.contextePct >= S.contexteLourdPct && inactifH <= S.contexteLourdActiviteH;
+    if (lourd)
+      ajouter("contexte-lourd", "orange", t("Contexte à {p} de la fenêtre : /compact maintenant", { p: pct(s.contextePct) }), s.contextePct, s.contexteActuel * (1 - S.compactionRatio) * W_CR * rpj);
+    else if (s.contexteActuel >= S.contexteAbsoluTokens && inactifH <= S.contexteLourdActiviteH)
+      ajouter("contexte-absolu", "orange", t("{k} tokens renvoyés à chaque tour : /compact maintenant, et plafonne l'auto-compaction (autoCompactWindow : {seuil})", { k: ktok(s.contexteActuel), seuil: S.contexteAbsoluTokens }), s.contexteActuel, s.contexteActuel * (1 - S.compactionRatio) * W_CR * rpj);
+    const tend = (s.tendance || []).slice(-(S.gonflementTours + 1));
+    if (tend.length >= S.gonflementTours && tend[0] > 0) {
+      let hausses = 0; for (let i = 1; i < tend.length; i++) if (tend[i] > tend[i - 1]) hausses++;
+      const part = hausses / (tend.length - 1), crois = tend[tend.length - 1] / tend[0];
       if (part >= S.gonflementPartHausses && crois >= S.gonflementCroissanceMin && inactifH <= 24 * 7)
-        ajouter("contexte-gonfle", "jaune", `Contexte ×${crois.toFixed(1).replace(".", ",")} sur ${t.length - 1} tours : /clear puis nouvelle session avec une note de passation`, crois, (t[t.length - 1] - t[0]) * W_CR * (s.reponsesParJour || 0));
+        ajouter("contexte-gonfle", "jaune", t("Contexte ×{x} sur {n} tours : /clear puis nouvelle session avec une note de passation", { x: num(crois, 1), n: tend.length - 1 }), crois, (tend[tend.length - 1] - tend[0]) * W_CR * rpj);
     }
-    if ((s.partReconstruction || 0) >= S.reconstructionPart && s.reconstructions30j >= 3)
-      ajouter("reconstruction", "jaune", `Contexte reconstruit ${s.reconstructions30j} fois (${Math.round(s.partReconstruction * 100)} % du coût) : éviter les longues pauses en cours de tâche, ou scinder`, s.partReconstruction, s.partReconstruction * s.units30j / 30 * 0.5);
+    const pauses = s.pauses30j || 0, partPause = s.partPause || 0;
+    if (pauses >= S.pauseMin && partPause >= S.pausePart)
+      ajouter("pause", "jaune", t("{n} reconstructions du cache après une pause ({p} du coût) : compacte avant de t'absenter ; sur crédits, règle promptCacheTtl à 1h", { n: pauses, p: pct(partPause) }), partPause, partPause * s.units30j / 30 * 0.6);
+    const recons = (s.reconstructions30j || 0) - pauses, partRecons = (s.partReconstruction || 0) - partPause;
+    if (partRecons >= S.reconstructionPart && recons >= 3)
+      ajouter("reconstruction", "jaune", t("Contexte reconstruit {n} fois ({p} du coût) : éviter les changements de modèle ou de MCP en cours de tâche, ou scinder", { n: recons, p: pct(partRecons) }), partRecons, partRecons * s.units30j / 30 * 0.5);
     if ((s.partOpus || 0) >= S.opusPartCout && s.sortieMoyenne < S.sortieMoyenneCourte && s.reponses >= 20)
-      ajouter("modele", "jaune", `Opus pour des réponses courtes (${s.sortieMoyenne} tokens en moyenne) : passer sur Sonnet avec /model`, s.partOpus, s.units30j / 30 * 0.5);
+      ajouter("modele", "jaune", t("Opus pour des réponses courtes ({n} tokens en moyenne) : passer sur Sonnet avec /model", { n: s.sortieMoyenne }), s.partOpus, s.units30j / 30 * 0.5);
     if (inactifH >= S.termineeInactiviteJ * 24 && s.contextePct >= S.termineeContextePct && !s.archivee)
-      ajouter("terminee", "info", `Inactive depuis ${Math.floor(inactifH / 24)} jours avec un gros contexte : l'archiver, et repartir d'une nouvelle session si besoin`, s.contextePct, 0);
+      ajouter("terminee", "info", t("Inactive depuis {n} jours avec un gros contexte : l'archiver, et repartir d'une nouvelle session si besoin", { n: Math.floor(inactifH / 24) }), s.contextePct, 0);
     r.sort((a, b) => NIVEAUX[b.niveau] - NIVEAUX[a.niveau] || b.ecoUsdJour - a.ecoUsdJour);
     s.recos = r; s.niveau = r[0] ? r[0].niveau : null;
     for (const x of r) recos.push(Object.assign({ session: s.nom, machine: s.machine, groupe: s.groupe }, x));
   }
+
+  // --- Coût fixe par tour : contexte déjà envoyé avant le premier message (CLAUDE.md, skills, plugins, MCP) ---
+  const departs = toutes.filter((s) => s.ctxDepart > 0);
+  const coutFixe = mediane(departs.map((s) => s.ctxDepart));
+  if (coutFixe >= S.coutFixeTokens) {
+    const eco = departs.reduce((a, s) => a + Math.max(0, s.ctxDepart - CTX_SOBRE) * W_CR * (s.reponsesParJour || 0), 0) / Math.max(1, departs.length) * Math.min(departs.length, 10);
+    recos.push({ session: t("Toutes les sessions"), machine: null, groupe: null, regle: "cout-fixe", niveau: "orange", message: t("Coût fixe de {k} tokens avant ton premier message : lance /doctor et /skill-doctor, désactive les plugins et MCP inutiles, allège CLAUDE.md", { k: ktok(coutFixe) }), chiffre: coutFixe, ecoUsdJour: Math.max(0, eco * dollarParUnite) });
+  }
+
   toutes.sort((a, b) => (NIVEAUX[b.niveau] || 0) - (NIVEAUX[a.niveau] || 0) || (b.unitsSem || 0) - (a.unitsSem || 0) || (b.units30j || 0) - (a.units30j || 0));
   const top3 = recos.filter((x) => x.ecoUsdJour > 0).sort((a, b) => b.ecoUsdJour - a.ecoUsdJour).slice(0, 3);
 
   // --- Sections ---
   const grp = {};
   for (const s of toutes) {
-    const g = grp[s.groupe] = grp[s.groupe] || { nom: s.groupe, type: s.typeGroupe, machines: new Set(), unitsSem: 0, unitsSemPrec: 0, cout30j: 0, sessions: 0, lourdes: 0, principale: null };
+    const g = grp[s.groupe] = grp[s.groupe] || { nom: s.groupe, type: s.typeGroupe, machines: new Set(), unitsSem: 0, unitsSemPrec: 0, cout30j: 0, sessions: 0, lourdes: 0, principale: null, departs: [] };
     g.machines.add(s.machine); g.unitsSem += s.unitsSem || 0; g.unitsSemPrec += s.unitsSemPrec || 0; g.cout30j += s.cout30j || 0; g.sessions++;
+    if (s.ctxDepart) g.departs.push(s.ctxDepart);
     if (s.niveau === "rouge" || s.niveau === "orange") g.lourdes++;
     if (!g.principale || (s.unitsSem || 0) > (g.principale.unitsSem || 0)) g.principale = s;
   }
   const sectionsT = Object.values(grp).map((g) => {
     const part = unitsSemTotal ? g.unitsSem / unitsSemTotal : 0;
     const partPrinc = g.unitsSem && g.principale ? (g.principale.unitsSem || 0) / g.unitsSem : 0;
+    const depart = mediane(g.departs);
     let reco = null;
-    if (part >= S.sectionConcentreePart && partPrinc >= S.sectionSessionPrincipalePart) reco = `Concentrée à ${Math.round(partPrinc * 100)} % sur « ${g.principale.nom} » : agir d'abord sur cette session`;
-    else if (g.lourdes) reco = `${g.lourdes} session(s) à traiter (contexte lourd ou gouffre)`;
-    return { nom: g.nom, type: g.type, machines: [...g.machines].map(nomAff).join(", "), part, tendance: g.unitsSemPrec ? g.unitsSem / g.unitsSemPrec - 1 : null, cout30j: g.cout30j, sessions: g.sessions, principale: g.principale && g.principale.unitsSem ? g.principale.nom : null, partPrinc, reco };
+    if (part >= S.sectionConcentreePart && partPrinc >= S.sectionSessionPrincipalePart) reco = t("Concentrée à {p} sur « {s} » : agir d'abord sur cette session", { p: pct(partPrinc), s: g.principale.nom });
+    else if (g.lourdes) reco = t("{n} session(s) à traiter (contexte lourd ou gouffre)", { n: g.lourdes });
+    else if (depart >= S.coutFixeTokens + 40000) reco = t("Démarrage à {k} tokens : alléger le CLAUDE.md de ce projet", { k: ktok(depart) });
+    return { nom: g.nom, type: g.type, machines: [...g.machines].map(nomAff).join(", "), part, tendance: g.unitsSemPrec ? g.unitsSem / g.unitsSemPrec - 1 : null, cout30j: g.cout30j, sessions: g.sessions, principale: g.principale && g.principale.unitsSem ? g.principale.nom : null, partPrinc, depart, reco };
   }).sort((a, b) => b.part - a.part || b.cout30j - a.cout30j);
 
   // --- Santé de la collecte ---
   const h = now.getHours();
   const sante = machines.map((m) => {
     const age = (now - new Date(m.collecteLe)) / 3600000;
-    let niveau = "ok", texte = "Collecte réussie";
-    if (m.statut === "echec") { niveau = "rouge"; texte = "Dernière collecte en échec : " + (m.erreur || "erreur inconnue"); }
-    else if (age > S.santeRetardH && h >= R.heureDebut && h < R.heureFin) { niveau = "orange"; texte = `Aucune collecte depuis ${age < 48 ? Math.round(age) + " h" : Math.round(age / 24) + " jours"} : application fermée sur ce PC ?`; }
+    let niveau = "ok", texte = t("Collecte réussie");
+    if (m.statut === "echec") { niveau = "rouge"; texte = t("Dernière collecte en échec : {e}", { e: m.erreur || t("erreur inconnue") }); }
+    else if (age > S.santeRetardH && h >= R.heureDebut && h < R.heureFin) { niveau = "orange"; texte = age < 48 ? t("Aucune collecte depuis {n} h : application fermée sur ce PC ?", { n: Math.round(age) }) : t("Aucune collecte depuis {n} jours : application fermée sur ce PC ?", { n: Math.round(age / 24) }); }
     else if (m.avertissements) { niveau = "jaune"; texte = m.avertissements; }
     return { machine: m.machine, nom: nomAff(m.machine), niveau, texte, collecteLe: m.collecteLe, versionApp: m.versionApp, nbSessions: m.nbSessions, nbSections: m.nbSections, platform: m.platform };
   });
 
   // --- Alertes ---
   const alertes = [];
-  for (const x of recos.filter((x) => x.niveau === "rouge")) alertes.push({ niveau: "rouge", titre: "Session gouffre", texte: `« ${x.session} » (${nomAff(x.machine)}) : ${x.message.charAt(0).toLowerCase() + x.message.slice(1)}`, cle: "gouffre:" + x.session, machine: x.machine });
-  if (ratio != null && ratio >= S.projectionSemaineFacteur) alertes.push({ niveau: "rouge", titre: "Semaine au-dessus du rythme", texte: `Projection ${fmtUsd(cour.proj, 0)}, soit ×${ratio.toFixed(1).replace(".", ",")} la moyenne des 4 semaines précédentes`, cle: "projection" });
-  if (compte && compte.quotaPct != null && compte.quotaPct >= S.alerteQuotaPct) alertes.push({ niveau: "rouge", titre: "Limite hebdomadaire", texte: `${compte.quotaPct} % de la limite de la semaine utilisés`, cle: "quota" });
-  if (compte && compte.creditsMoisUsd != null && compte.limiteUsd && compte.creditsMoisUsd >= S.alerteCreditsPart * compte.limiteUsd) alertes.push({ niveau: "rouge", titre: "Plafond de crédits", texte: `${fmtUsd(compte.creditsMoisUsd, 0)} dépensés sur ${fmtUsd(compte.limiteUsd, 0)} ce mois`, cle: "credits" });
-  for (const s of sante) if (s.niveau === "rouge") alertes.push({ niveau: "rouge", titre: "Collecte en échec", texte: s.nom + " : " + s.texte, cle: "sante:" + s.machine });
-  for (const s of toutes.filter((s) => s.niveau === "orange").slice(0, 5)) alertes.push({ niveau: "orange", titre: "Contexte lourd", texte: `« ${s.nom} » (${nomAff(s.machine)}) : ${s.recos[0].message}`, cle: "lourd:" + s.id });
+  for (const x of recos.filter((x) => x.niveau === "rouge")) alertes.push({ niveau: "rouge", titre: t("Session gouffre"), texte: guil(x.session) + " (" + nomAff(x.machine) + ")" + dp() + x.message, cle: "gouffre:" + x.session, machine: x.machine });
+  if (ratio != null && ratio >= S.projectionSemaineFacteur) alertes.push({ niveau: "rouge", titre: t("Semaine au-dessus du rythme"), texte: t("Projection {v}, soit ×{x} la moyenne des 4 semaines précédentes", { v: fmtUsd(cour.proj, 0), x: num(ratio, 1) }), cle: "projection" });
+  if (compte && compte.quotaPct != null && compte.quotaPct >= S.alerteQuotaPct) alertes.push({ niveau: "rouge", titre: t("Limite hebdomadaire"), texte: t("{p} de la limite de la semaine utilisés", { p: pct(compte.quotaPct / 100) }), cle: "quota" });
+  if (compte && compte.creditsMoisUsd != null && compte.limiteUsd && compte.creditsMoisUsd >= S.alerteCreditsPart * compte.limiteUsd) alertes.push({ niveau: "rouge", titre: t("Plafond de crédits"), texte: t("{v} dépensés sur {l} ce mois", { v: fmtUsd(compte.creditsMoisUsd, 0), l: fmtUsd(compte.limiteUsd, 0) }), cle: "credits" });
+  for (const s of sante) if (s.niveau === "rouge") alertes.push({ niveau: "rouge", titre: t("Collecte en échec"), texte: s.nom + dp() + s.texte, cle: "sante:" + s.machine });
+  const cf = recos.find((x) => x.regle === "cout-fixe");
+  if (cf) alertes.push({ niveau: "orange", titre: t("Coût fixe élevé"), texte: cf.message, cle: "cout-fixe" });
+  for (const s of toutes.filter((s) => s.niveau === "orange").slice(0, 5)) alertes.push({ niveau: "orange", titre: t("Contexte lourd"), texte: guil(s.nom) + " (" + nomAff(s.machine) + ")" + dp() + s.recos[0].message, cle: "lourd:" + s.id });
 
   const kpi = {
     jour: noms.reduce((a, m) => a + coutJour(m, today), 0), semaine: cour.total, projection: cour.proj, moyenne4, ratio, mois: moisCourant,
-    blocActif, blocCoutHeure, blocProjection, compte, prixUsd: R.prixUsd, forfait: R.forfait, valeurTiree: R.prixUsd ? moisCourant / R.prixUsd : null,
+    blocActif, blocCoutHeure, blocProjection, compte, prixUsd: R.prixUsd, forfait: R.forfait, valeurTiree: R.prixUsd ? moisCourant / R.prixUsd : null, coutFixe,
   };
   return { R, noms, nomAff, kpi, semaines, jours60, mois, modKeys, sante, alertes, top3, sectionsT, sessionsT: toutes, dollarParUnite };
 }
 function nomModele(m) {
   const s = String(m || "").replace(/^claude-/, "").replace(/-\d{8}$/, "");
   const x = s.match(/^(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d+))?/i);
-  if (!x) return s || "inconnu";
+  if (!x) return s || t("inconnu");
   return x[1][0].toUpperCase() + x[1].slice(1) + " " + x[2] + (x[3] ? "." + x[3] : "");
 }
-function fmtUsd(v, d) { if (v == null || !isFinite(v)) return "—"; return Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d ?? 2, maximumFractionDigits: d ?? 2 }) + " $"; }
 // @@CALC-END
 // ======================================================================
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "style") e.setAttribute("style", v); else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : String(k)); return e; };
-const num = (v, d) => (v == null || !isFinite(v) ? "—" : Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }));
-const pct = (v) => (v == null || !isFinite(v) ? "—" : Math.round(v * 100) + " %");
-const quand = (iso) => { const t = iso ? new Date(iso) : null; return !t || isNaN(t) ? "—" : t.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
-const relatif = (iso) => { if (!iso) return "—"; const h = (Date.now() - new Date(iso)) / 3600000; if (h < 1) return "il y a " + Math.max(1, Math.round(h * 60)) + " min"; if (h < 48) return "il y a " + Math.round(h) + " h"; return "il y a " + Math.round(h / 24) + " j"; };
-const ktok = (v) => (v == null ? "—" : v >= 1e6 ? num(v / 1e6, 1) + " M" : num(v / 1e3, 0) + " k");
+const quand = (iso) => { const d = iso ? new Date(iso) : null; return !d || isNaN(d) ? "—" : d.toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const relatif = (iso) => { if (!iso) return "—"; const h = (Date.now() - new Date(iso)) / 3600000; if (h < 1) return t("il y a {n} min", { n: Math.max(1, Math.round(h * 60)) }); if (h < 48) return t("il y a {n} h", { n: Math.round(h) }); return t("il y a {n} j", { n: Math.round(h / 24) }); };
 const systeme = (p) => { const x = String(p || ""); return /^win32/.test(x) ? "Windows" : /^darwin/.test(x) ? "macOS" : /^linux/.test(x) ? "Linux" : x; };
 const COULEURS = ["var(--c0)", "var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
-$("ver").textContent = "Version " + VERSION_APP + ".";
+let LOCALES = {};
+try { LOCALES = JSON.parse($("locales").textContent); } catch { LOCALES = {}; }
+
+// Applique la langue aux textes fixes de la page (éléments marqués data-t, texte français d'origine conservé).
+function traduirePage() {
+  document.documentElement.lang = LANGUE;
+  document.querySelectorAll("[data-t]").forEach((n) => { if (!n.dataset.fr) n.dataset.fr = n.textContent; n.textContent = t(n.dataset.fr); });
+  $("ver").textContent = t("Version {v}.", { v: VERSION_APP });
+}
+function appliquerLangue() {
+  const avant = LANGUE;
+  definirLangue(reglagesComplets(etat.reglages).langue, LOCALES, navigator.language);
+  traduirePage();
+  if (avant !== LANGUE) { methodoFaite = null; majBoutons(); if (!$("vue-reglages").hidden) rendreReglages(); }
+}
 
 // ---------------- état ----------------
 const etat = { machines: [], conso: [], sessions: [], historique: [], reglages: null, releves: [], pret: { machines: false, conso: false, sessions: false } };
@@ -610,14 +684,14 @@ function rendreMaintenant() {
   rendreMethodo();
   if (!etat.pret.machines) return;
   if (!etat.machines.length) {
-    $("maj").textContent = "Aucune collecte pour l'instant.";
-    $("kpis").replaceChildren(el("div", { class: "card muted" }, desktop?.fs ? "Lance la première collecte avec le bouton « Actualiser »." : "Installe l'application sur chaque PC qui utilise Claude Code, puis lance une collecte depuis l'application."));
+    $("maj").textContent = t("Aucune collecte pour l'instant.");
+    $("kpis").replaceChildren(el("div", { class: "card muted" }, desktop?.fs ? t("Lance la première collecte avec le bouton « Actualiser ».") : t("Installe l'application sur chaque PC qui utilise Claude Code, puis lance une collecte depuis l'application.")));
     return;
   }
   const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, maintenant: new Date() });
   window.__C = C;
   const derniere = etat.machines.map((m) => m.collecteLe).sort().pop();
-  $("maj").textContent = "Dernière collecte " + relatif(derniere) + " · " + etat.machines.length + " machine(s) · montants en équivalent API ($)";
+  $("maj").textContent = t("Dernière collecte {r} · {n} machine(s) · montants en équivalent API ($)", { r: relatif(derniere), n: etat.machines.length });
   rendreKpis(C); rendreSante(C); rendreGraphes(C); rendreAlertes(C); rendreSections(C); rendreSessions(C);
 }
 
@@ -625,14 +699,14 @@ function kpi(lbl, val, det, alerte) { return el("div", { class: "card kpi" + (al
 function rendreKpis(C) {
   const k = C.kpi, S = C.R.seuils, c = k.compte;
   const cartes = [
-    kpi("Aujourd'hui", fmtUsd(k.jour, 0), "Toutes machines"),
-    kpi("Semaine", fmtUsd(k.semaine, 0), "Projection " + fmtUsd(k.projection, 0)),
-    kpi("Rythme de la semaine", k.ratio != null ? "×" + num(k.ratio, 1) : "—", k.moyenne4 != null ? "Moyenne 4 semaines : " + fmtUsd(k.moyenne4, 0) : "Historique insuffisant", k.ratio != null && k.ratio >= S.projectionSemaineFacteur),
-    kpi("Mois en cours", fmtUsd(k.mois, 0), "Équivalent API"),
-    kpi("Bloc de 5 h", k.blocActif ? fmtUsd(k.blocCoutHeure, 1) + "/h" : "—", k.blocActif ? "Projection du bloc : " + fmtUsd(k.blocProjection, 0) : "Aucun bloc actif"),
-    kpi("Limite hebdomadaire", c && c.quotaPct != null ? c.quotaPct + " %" : "—", c ? (c.resetLe ? "Réinitialisation " + quand(c.resetLe) : "") + " · relevé " + relatif(c.releveLe) : "À saisir dans Réglages", c && c.quotaPct >= S.alerteQuotaPct),
-    kpi("Crédits du mois", c && c.creditsMoisUsd != null ? fmtUsd(c.creditsMoisUsd, 0) : "—", c && c.limiteUsd ? "Plafond " + fmtUsd(c.limiteUsd, 0) + (c.creditsMoisUsd != null ? " · " + pct(c.creditsMoisUsd / c.limiteUsd) : "") : "Plafond à saisir dans Réglages", c && c.limiteUsd && c.creditsMoisUsd >= S.alerteCreditsPart * c.limiteUsd),
-    kpi("Forfait " + k.forfait, k.valeurTiree != null ? "×" + num(k.valeurTiree, 1) : "—", fmtUsd(k.prixUsd, 0) + "/mois · valeur tirée ce mois" + (c && c.creditsMoisUsd != null ? " · coût réel " + fmtUsd(k.prixUsd + c.creditsMoisUsd, 0) : "")),
+    kpi(t("Aujourd'hui"), fmtUsd(k.jour, 0), t("Toutes machines")),
+    kpi(t("Semaine"), fmtUsd(k.semaine, 0), t("Projection {v}", { v: fmtUsd(k.projection, 0) })),
+    kpi(t("Rythme de la semaine"), k.ratio != null ? "×" + num(k.ratio, 1) : "—", k.moyenne4 != null ? t("Moyenne 4 semaines : {v}", { v: fmtUsd(k.moyenne4, 0) }) : t("Historique insuffisant"), k.ratio != null && k.ratio >= S.projectionSemaineFacteur),
+    kpi(t("Mois en cours"), fmtUsd(k.mois, 0), t("Équivalent API")),
+    kpi(t("Bloc de 5 h"), k.blocActif ? fmtUsd(k.blocCoutHeure, 1) + "/h" : "—", k.blocActif ? t("Projection du bloc : {v}", { v: fmtUsd(k.blocProjection, 0) }) : t("Aucun bloc actif")),
+    kpi(t("Limite hebdomadaire"), c && c.quotaPct != null ? pct(c.quotaPct / 100) : "—", c ? (c.resetLe ? t("Réinitialisation {d}", { d: quand(c.resetLe) }) + " · " : "") + t("relevé {r}", { r: relatif(c.releveLe) }) : t("À saisir dans Réglages"), c && c.quotaPct >= S.alerteQuotaPct),
+    kpi(t("Crédits du mois"), c && c.creditsMoisUsd != null ? fmtUsd(c.creditsMoisUsd, 0) : "—", c && c.limiteUsd ? t("Plafond {v}", { v: fmtUsd(c.limiteUsd, 0) }) + (c.creditsMoisUsd != null ? " · " + pct(c.creditsMoisUsd / c.limiteUsd) : "") : t("Plafond à saisir dans Réglages"), c && c.limiteUsd && c.creditsMoisUsd >= S.alerteCreditsPart * c.limiteUsd),
+    kpi(t("Forfait {f}", { f: k.forfait }), k.valeurTiree != null ? "×" + num(k.valeurTiree, 1) : "—", t("{v}/mois · valeur tirée ce mois", { v: fmtUsd(k.prixUsd, 0) }) + (c && c.creditsMoisUsd != null ? " · " + t("coût réel {v}", { v: fmtUsd(k.prixUsd + c.creditsMoisUsd, 0) }) : "")),
   ];
   $("kpis").replaceChildren(...cartes);
 }
@@ -641,20 +715,20 @@ function rendreSante(C) {
   $("sante").replaceChildren(...C.sante.map((s) => el("div", { class: "card" }, el("span", { class: "dot " + s.niveau }), el("div", null,
     el("div", null, el("strong", null, s.nom), el("span", { class: "muted small" }, "  " + systeme(s.platform))),
     el("div", { class: "small" }, s.texte),
-    el("div", { class: "muted small" }, "Collecte " + quand(s.collecteLe) + " · " + (s.nbSessions ?? "—") + " sessions · " + (s.nbSections ?? 0) + " sections · v" + (s.versionApp || "?"))))));
+    el("div", { class: "muted small" }, t("Collecte {d} · {n} sessions · {s} sections · v{v}", { d: quand(s.collecteLe), n: s.nbSessions ?? "—", s: s.nbSections ?? 0, v: s.versionApp || "?" }))))));
 }
 
-function legende(id, items) { $(id).replaceChildren(...items.map(([t, c, cls]) => el("span", { class: cls || "", style: c ? "--sw:" + c : "" }, t))); }
+function legende(id, items) { $(id).replaceChildren(...items.map(([txt, c, cls]) => el("span", { class: cls || "", style: c ? "--sw:" + c : "" }, txt))); }
 function barres(cible, rows, keys, couleurs, o) {
   const box = $(cible); box.replaceChildren();
-  if (typeof d3 === "undefined") { box.textContent = "Graphique indisponible (bibliothèque non chargée)."; return; }
+  if (typeof d3 === "undefined") { box.textContent = t("Graphique indisponible (bibliothèque non chargée)."); return; }
   const Wd = Math.max(280, box.clientWidth || 560), H = 240, m = { t: 12, r: 16, b: 28, l: 58 };
   const maxV = d3.max(rows, (r) => Math.max(r.total || 0, r.proj || 0, r.ref || 0)) || 1;
   const x = d3.scaleBand().domain(rows.map((r) => r.x)).range([m.l, Wd - m.r]).padding(0.2);
   const y = d3.scaleLinear().domain([0, maxV]).nice().range([H - m.b, m.t]);
   const svg = d3.select(box).append("svg").attr("width", Wd).attr("height", H).attr("role", "img").attr("aria-label", o.label);
   svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", Wd - m.r).attr("y1", (d) => y(d)).attr("y2", (d) => y(d));
-  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat((v) => num(v) + " $")).call((g) => g.select(".domain").remove());
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat((v) => fmtUsd(v, 0))).call((g) => g.select(".domain").remove());
   const per = Math.max(1, Math.floor((Wd - m.l - m.r) / 58)), step = Math.max(1, Math.ceil(rows.length / per));
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickValues(x.domain().filter((d, i) => (rows.length - 1 - i) % step === 0)).tickFormat(o.xFmt));
   const stack = d3.stack().keys(keys).value((r, k) => +r[k] || 0)(rows);
@@ -666,67 +740,69 @@ function barres(cible, rows, keys, couleurs, o) {
   svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.x) - x.step() * x.paddingInner() / 2).attr("width", x.step()).attr("y", m.t).attr("height", H - m.t - m.b).style("fill", "transparent")
     .on("pointerenter pointermove", (ev, r) => {
       tip.hidden = false; tip.replaceChildren(el("strong", null, o.tipTitle(r)));
-      keys.forEach((k, i) => { if (+r[k] > 0) tip.append(el("div", null, (o.keyName ? o.keyName(k) : k) + " : " + fmtUsd(r[k]))); });
-      if (keys.length > 1) tip.append(el("div", null, "Total : " + fmtUsd(r.total)));
-      if (!(r.total > 0)) tip.append(el("div", null, "Aucune activité"));
-      if (r.proj != null) tip.append(el("div", null, "Projection : " + fmtUsd(r.proj, 0)));
-      if (r.ref != null) tip.append(el("div", null, "Moyenne 4 semaines : " + fmtUsd(r.ref, 0)));
+      keys.forEach((k) => { if (+r[k] > 0) tip.append(el("div", null, (o.keyName ? o.keyName(k) : k) + dp() + fmtUsd(r[k]))); });
+      if (keys.length > 1) tip.append(el("div", null, t("Total : {v}", { v: fmtUsd(r.total) })));
+      if (!(r.total > 0)) tip.append(el("div", null, t("Aucune activité")));
+      if (r.proj != null) tip.append(el("div", null, t("Projection : {v}", { v: fmtUsd(r.proj, 0) })));
+      if (r.ref != null) tip.append(el("div", null, t("Moyenne 4 semaines : {v}", { v: fmtUsd(r.ref, 0) })));
       const [px, py] = d3.pointer(ev, box); tip.style.left = Math.max(0, Math.min(px + 12, box.clientWidth - tip.offsetWidth)) + "px"; tip.style.top = Math.max(0, py - 12) + "px";
     }).on("pointerleave", () => { tip.hidden = true; });
 }
-const jourCourt = (s) => dateDe(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-const moisCourt = (s) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, 1).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" });
+const jourCourt = (s) => dateDe(s).toLocaleDateString(LOC, { day: "numeric", month: "short" });
+const moisCourt = (s) => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, 1).toLocaleDateString(LOC, { month: "short", year: "2-digit" });
 function rendreGraphes(C) {
   const cm = C.noms.map((_, i) => COULEURS[i % COULEURS.length]);
-  legende("lg-sem", [...C.noms.map((m, i) => [C.nomAff(m), cm[i]]), ["Projection", null, "proj"], ["Moyenne 4 semaines", null, "ref"]]);
-  barres("ch-sem", C.semaines, C.noms, cm, { label: "Consommation par semaine", xFmt: (s) => jourCourt(s), tipTitle: (r) => "Semaine du " + jourCourt(r.x), keyName: C.nomAff });
+  legende("lg-sem", [...C.noms.map((m, i) => [C.nomAff(m), cm[i]]), [t("Projection"), null, "proj"], [t("Moyenne 4 semaines"), null, "ref"]]);
+  barres("ch-sem", C.semaines, C.noms, cm, { label: t("Consommation par semaine"), xFmt: (s) => jourCourt(s), tipTitle: (r) => t("Semaine du {d}", { d: jourCourt(r.x) }), keyName: C.nomAff });
   legende("lg-jour", C.noms.map((m, i) => [C.nomAff(m), cm[i]]));
-  barres("ch-jour", C.jours60, C.noms, cm, { label: "Consommation par jour", xFmt: jourCourt, tipTitle: (r) => dateDe(r.x).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }), keyName: C.nomAff });
+  barres("ch-jour", C.jours60, C.noms, cm, { label: t("Consommation par jour"), xFmt: jourCourt, tipTitle: (r) => dateDe(r.x).toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" }), keyName: C.nomAff });
   const mc = C.modKeys.map((_, i) => COULEURS[i % COULEURS.length]);
   legende("lg-mod", C.modKeys.map((k, i) => [k, mc[i]]));
-  barres("ch-mod", C.mois, C.modKeys, mc, { label: "Consommation par mois et par modèle", xFmt: moisCourt, tipTitle: (r) => moisCourt(r.x) });
+  barres("ch-mod", C.mois, C.modKeys, mc, { label: t("Consommation par mois et par modèle"), xFmt: moisCourt, tipTitle: (r) => moisCourt(r.x) });
 }
 function rendreAlertes(C) {
   const a = C.alertes;
-  $("alertes").replaceChildren(...(a.length ? a.map((x) => el("li", null, el("span", { class: "dot sm " + x.niveau }), el("div", null, el("strong", null, x.titre), el("div", { class: "small" }, x.texte)))) : [el("li", { class: "muted" }, "Aucune alerte.")]));
-  const t = C.top3;
-  $("top3").replaceChildren(...(t.length ? t.map((x, i) => el("li", null, el("strong", null, (i + 1) + "."), el("div", null, el("div", null, x.message), el("div", { class: "muted small" }, "« " + x.session + " » · " + C.nomAff(x.machine))), el("span", { class: "gain" }, "≈ " + fmtUsd(x.ecoUsdJour, 1) + "/jour"))) : [el("li", { class: "muted" }, "Rien de prioritaire : aucune règle ne chiffre d'économie aujourd'hui.")]));
+  $("alertes").replaceChildren(...(a.length ? a.map((x) => el("li", null, el("span", { class: "dot sm " + x.niveau }), el("div", null, el("strong", null, x.titre), el("div", { class: "small" }, x.texte)))) : [el("li", { class: "muted" }, t("Aucune alerte."))]));
+  const tp = C.top3;
+  $("top3").replaceChildren(...(tp.length ? tp.map((x, i) => el("li", null, el("strong", null, (i + 1) + "."), el("div", null, el("div", null, x.message), el("div", { class: "muted small" }, x.machine ? guil(x.session) + " · " + C.nomAff(x.machine) : x.session)), el("span", { class: "gain" }, t("≈ {v}/jour", { v: fmtUsd(x.ecoUsdJour, 1) })))) : [el("li", { class: "muted" }, t("Rien de prioritaire : aucune règle ne chiffre d'économie aujourd'hui."))]));
 }
 function table(cols, rows) {
-  const t = el("table"); t.append(el("tr", null, ...cols.map((c) => el("th", { class: c.num ? "num" : "" }, c.t))));
-  for (const r of rows) t.append(el("tr", null, ...cols.map((c) => { const v = c.v(r); return el("td", { class: c.num ? "num" : "" }, v); })));
-  return t;
+  const tb = el("table"); tb.append(el("tr", null, ...cols.map((c) => el("th", { class: c.num ? "num" : "" }, c.t))));
+  for (const r of rows) tb.append(el("tr", null, ...cols.map((c) => el("td", { class: c.num ? "num" : "" }, c.v(r)))));
+  return tb;
 }
 function rendreSections(C) {
-  if (!C.sectionsT.length) { $("t-sections").replaceChildren(el("div", { class: "muted" }, "Aucune session sur 30 jours.")); return; }
+  if (!C.sectionsT.length) { $("t-sections").replaceChildren(el("div", { class: "muted" }, t("Aucune session sur 30 jours."))); return; }
   $("t-sections").replaceChildren(table([
-    { t: "Section ou dossier", v: (r) => el("div", null, el("div", null, r.nom), el("div", { class: "muted small" }, r.type === "section" ? "Section Desktop" : "Sans section")) },
-    { t: "Machine", v: (r) => r.machines },
-    { t: "Part de la semaine", num: 1, v: (r) => el("div", null, pct(r.part), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(r.part * 100) + "%" }))) },
-    { t: "Tendance", num: 1, v: (r) => (r.tendance == null ? "—" : (r.tendance >= 0 ? "+" : "") + Math.round(r.tendance * 100) + " %") },
-    { t: "Coût 30 j", num: 1, v: (r) => fmtUsd(r.cout30j, 0) },
-    { t: "Sessions", num: 1, v: (r) => r.sessions },
-    { t: "Session principale", v: (r) => (r.principale ? r.principale + " (" + pct(r.partPrinc) + ")" : "—") },
-    { t: "Recommandation", v: (r) => r.reco || el("span", { class: "muted" }, "—") },
+    { t: t("Section ou dossier"), v: (r) => el("div", null, el("div", null, r.nom), el("div", { class: "muted small" }, r.type === "section" ? t("Section Desktop") : t("Sans section"))) },
+    { t: t("Machine"), v: (r) => r.machines },
+    { t: t("Part de la semaine"), num: 1, v: (r) => el("div", null, pct(r.part), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(r.part * 100) + "%" }))) },
+    { t: t("Tendance"), num: 1, v: (r) => (r.tendance == null ? "—" : (r.tendance >= 0 ? "+" : "") + pct(r.tendance)) },
+    { t: t("Coût 30 j"), num: 1, v: (r) => fmtUsd(r.cout30j, 0) },
+    { t: t("Démarrage"), num: 1, v: (r) => (r.depart ? ktok(r.depart) : "—") },
+    { t: t("Sessions"), num: 1, v: (r) => r.sessions },
+    { t: t("Session principale"), v: (r) => (r.principale ? r.principale + " (" + pct(r.partPrinc) + ")" : "—") },
+    { t: t("Recommandation"), v: (r) => r.reco || el("span", { class: "muted" }, "—") },
   ], C.sectionsT));
 }
 function rendreSessions(C) {
   const rows = C.sessionsT;
-  if (!rows.length) { $("t-sessions").replaceChildren(el("div", { class: "muted" }, "Aucune session sur 30 jours.")); return; }
+  if (!rows.length) { $("t-sessions").replaceChildren(el("div", { class: "muted" }, t("Aucune session sur 30 jours."))); return; }
   $("t-sessions").replaceChildren(table([
-    { t: "Session", v: (s) => el("div", null, el("div", null, s.nom + (s.archivee ? " (archivée)" : "")), el("div", { class: "muted small" }, s.groupe)) },
-    { t: "Machine", v: (s) => C.nomAff(s.machine) },
-    { t: "Contexte", num: 1, v: (s) => el("div", null, ktok(s.contexteActuel), el("div", { class: "muted small" }, pct(s.contextePct) + " de " + ktok(s.fenetre))) },
-    { t: "Tours", num: 1, v: (s) => num(s.tours) },
-    { t: "Aujourd'hui", num: 1, v: (s) => (s.partJour ? pct(s.partJour) : "—") },
-    { t: "Coût 30 j", num: 1, v: (s) => (s.cout30j == null ? "—" : fmtUsd(s.cout30j, 0) + (s.coutEstime ? "*" : "")) },
-    { t: "Dernière activité", v: (s) => relatif(s.derniere) },
-    { t: "Recommandation", v: (s) => (s.recos.length ? el("div", null, ...s.recos.map((r) => el("div", { class: "reco" }, el("span", { class: "dot sm " + r.niveau }), el("span", null, r.message)))) : el("span", { class: "muted" }, "—")) },
+    { t: t("Session"), v: (s) => el("div", null, el("div", null, s.nom + (s.archivee ? " " + t("(archivée)") : "")), el("div", { class: "muted small" }, s.groupe)) },
+    { t: t("Machine"), v: (s) => C.nomAff(s.machine) },
+    { t: t("Contexte"), num: 1, v: (s) => el("div", null, ktok(s.contexteActuel), el("div", { class: "muted small" }, t("{p} de {f}", { p: pct(s.contextePct), f: ktok(s.fenetre) }))) },
+    { t: t("Tours"), num: 1, v: (s) => num(s.tours) },
+    { t: t("Aujourd'hui"), num: 1, v: (s) => (s.partJour ? pct(s.partJour) : "—") },
+    { t: t("Coût 30 j"), num: 1, v: (s) => (s.cout30j == null ? "—" : fmtUsd(s.cout30j, 0) + (s.coutEstime ? "*" : "")) },
+    { t: t("Dernière activité"), v: (s) => relatif(s.derniere) },
+    { t: t("Recommandation"), v: (s) => (s.recos.length ? el("div", null, ...s.recos.map((r) => el("div", { class: "reco" }, el("span", { class: "dot sm " + r.niveau }), el("span", null, r.message)))) : el("span", { class: "muted" }, "—")) },
   ], rows));
-  if (rows.some((s) => s.coutEstime)) $("t-sessions").append(el("div", { class: "muted small", style: "margin-top:6px" }, "* Coût estimé au prorata des tokens, ccusage n'ayant pas détaillé cette session."));
+  if (rows.some((s) => s.coutEstime)) $("t-sessions").append(el("div", { class: "muted small", style: "margin-top:6px" }, t("* Coût estimé au prorata des tokens, ccusage n'ayant pas détaillé cette session.")));
 }
 
 // ---------------- réglages ----------------
+const LANGUES = [["auto", "Automatique (langue de l'appareil)"], ["fr", "Français"], ["en", "English"]];
 const CHAMPS = [
   ["forfait", "Forfait", "select", ["Pro", "Max 5x", "Max 20x", "Ultra", "API (sans forfait)"]],
   ["prixUsd", "Prix du forfait ($/mois)", "number"],
@@ -749,8 +825,12 @@ const CHAMPS_COMPTE = [
 const SEUILS_LIB = {
   gouffrePartJour: "Session gouffre : part du jour (0-1)", gouffreMinUnitesJour: "Session gouffre : unités minimales du jour",
   contexteLourdPct: "Contexte lourd : part de la fenêtre (0-1)", contexteLourdActiviteH: "Contexte lourd : activité récente (h)",
+  contexteAbsoluTokens: "Contexte lourd : seuil absolu (tokens)",
   gonflementTours: "Contexte qui gonfle : nombre de tours", gonflementPartHausses: "Contexte qui gonfle : part de hausses (0-1)", gonflementCroissanceMin: "Contexte qui gonfle : croissance minimale (×)",
-  reconstructionPart: "Contexte reconstruit : part du coût (0-1)", opusPartCout: "Modèle surdimensionné : part d'Opus (0-1)", sortieMoyenneCourte: "Modèle surdimensionné : sortie moyenne max (tokens)",
+  reconstructionPart: "Contexte reconstruit : part du coût (0-1)",
+  pausePart: "Pauses coûteuses : part du coût (0-1)", pauseMin: "Pauses coûteuses : nombre minimal",
+  coutFixeTokens: "Coût fixe : contexte de démarrage (tokens)",
+  opusPartCout: "Modèle surdimensionné : part d'Opus (0-1)", sortieMoyenneCourte: "Modèle surdimensionné : sortie moyenne max (tokens)",
   termineeInactiviteJ: "Tâche terminée : inactivité (jours)", termineeContextePct: "Tâche terminée : part de la fenêtre (0-1)",
   projectionSemaineFacteur: "Alerte semaine : projection / moyenne (×)", santeRetardH: "Santé : retard toléré (h)", compactionRatio: "Taille après /compact (0-1)",
   sectionConcentreePart: "Section concentrée : part de la semaine (0-1)", sectionSessionPrincipalePart: "Section concentrée : part de la session principale (0-1)",
@@ -759,7 +839,7 @@ const SEUILS_LIB = {
 function champ(cle, lib, type, opts, aide, val, prefixe) {
   const id = (prefixe || "r-") + cle;
   let input;
-  if (type === "select") { input = el("select", { id }, ...opts.map((o) => el("option", { value: o }, o))); input.value = val ?? opts[0]; }
+  if (type === "select") { input = el("select", { id }, ...opts.map((o) => Array.isArray(o) ? el("option", { value: o[0] }, o[1]) : el("option", { value: o }, o))); input.value = val ?? (Array.isArray(opts[0]) ? opts[0][0] : opts[0]); }
   else if (type === "checkbox") { input = el("input", { id, type: "checkbox" }); input.checked = !!val; }
   else { input = el("input", { id, type, step: type === "number" ? "any" : null }); if (val != null) input.value = type === "datetime-local" ? String(val).slice(0, 16) : val; }
   return el("label", null, el("span", null, lib), input, aide ? el("span", { class: "h" }, aide) : null);
@@ -768,25 +848,26 @@ function rendreReglages() {
   const R = reglagesComplets(etat.reglages);
   const rel = [...etat.releves].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)))[0] || {};
   const f = $("form-reg"); f.replaceChildren();
-  f.append(el("h3", { style: "grid-column:1/-1;margin-top:0" }, "Forfait et collecte"));
-  for (const [k, l, t, o, a] of CHAMPS) f.append(champ(k, l, t, o, a, R[k]));
-  f.append(el("h3", { style: "grid-column:1/-1" }, "Noms des machines"));
+  f.append(el("h3", { style: "grid-column:1/-1;margin-top:0" }, t("Langue, forfait et collecte")));
+  f.append(champ("langue", t("Langue de l'interface"), "select", LANGUES.map(([v, l]) => [v, v === "auto" ? t(l) : l]), null, R.langue));
+  for (const [k, l, ty, o, a] of CHAMPS) f.append(champ(k, t(l), ty, o && k === "forfait" ? o.map((x) => [x, t(x)]) : o, a ? t(a) : null, R[k]));
+  f.append(el("h3", { style: "grid-column:1/-1" }, t("Noms des machines")));
   const hotes = [...new Set([...etat.machines.map((m) => m.machine), ...(hote ? [hote] : [])])];
-  if (!hotes.length) f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, "Les machines apparaissent après leur première collecte."));
-  for (const h of hotes) f.append(champ(h, "Nom affiché pour " + h, "text", null, null, R.nomsMachines[h] || "", "nm-"));
-  f.append(el("h3", { style: "grid-column:1/-1" }, "Compte Claude (relevé manuel)"));
-  f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, "Aucune interface officielle ne donne ces valeurs à un programme : recopie-les depuis la page Utilisation de Claude. Dernier relevé : " + (rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || "manuel") + ")" : "aucun") + "."));
-  for (const [k, l, t, o, a] of CHAMPS_COMPTE) f.append(champ(k, l, t, o, a, rel[k], "c-"));
-  const det = el("details", { style: "grid-column:1/-1" }, el("summary", null, "Seuils des règles (avancé)"));
+  if (!hotes.length) f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Les machines apparaissent après leur première collecte.")));
+  for (const h of hotes) f.append(champ(h, t("Nom affiché pour {h}", { h }), "text", null, null, R.nomsMachines[h] || "", "nm-"));
+  f.append(el("h3", { style: "grid-column:1/-1" }, t("Compte Claude (relevé manuel)")));
+  f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Aucune interface officielle ne donne ces valeurs à un programme : recopie-les depuis la page Utilisation de Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
+  for (const [k, l, ty, o, a] of CHAMPS_COMPTE) f.append(champ(k, t(l), ty, o, a ? t(a) : null, rel[k], "c-"));
+  const det = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Seuils des règles (avancé)")));
   const g = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
-  for (const [k, l] of Object.entries(SEUILS_LIB)) g.append(champ(k, l, "number", null, "Défaut : " + DEFAUTS.seuils[k], R.seuils[k], "s-"));
+  for (const [k, l] of Object.entries(SEUILS_LIB)) g.append(champ(k, t(l), "number", null, t("Défaut : {v}", { v: DEFAUTS.seuils[k] }), R.seuils[k], "s-"));
   det.append(g); f.append(det);
 }
 $("btn-save").addEventListener("click", async () => {
-  if (!db) { $("save-msg").textContent = "Base indisponible."; return; }
+  if (!db) { $("save-msg").textContent = t("Base indisponible."); return; }
   const v = (id) => { const e = $(id); if (!e) return undefined; if (e.type === "checkbox") return e.checked; if (e.type === "number") return e.value === "" ? null : Number(e.value); return e.value === "" ? null : e.value; };
   const R = reglagesComplets(etat.reglages);
-  const nouv = { forfait: v("r-forfait"), prixUsd: v("r-prixUsd"), prixLocal: v("r-prixLocal"), deviseLocale: v("r-deviseLocale"), plafondCreditsUsd: v("r-plafondCreditsUsd"), collecteAuto: v("r-collecteAuto"), intervalleMin: Math.max(15, v("r-intervalleMin") || 60), heureDebut: v("r-heureDebut") ?? 7, heureFin: v("r-heureFin") ?? 22, notifications: v("r-notifications"), nomsMachines: {}, seuils: {}, majLe: new Date().toISOString() };
+  const nouv = { langue: v("r-langue") || "auto", forfait: v("r-forfait"), prixUsd: v("r-prixUsd"), prixLocal: v("r-prixLocal"), deviseLocale: v("r-deviseLocale"), plafondCreditsUsd: v("r-plafondCreditsUsd"), collecteAuto: v("r-collecteAuto"), intervalleMin: Math.max(15, v("r-intervalleMin") || 60), heureDebut: v("r-heureDebut") ?? 7, heureFin: v("r-heureFin") ?? 22, notifications: v("r-notifications"), nomsMachines: {}, seuils: {}, majLe: new Date().toISOString() };
   for (const m of etat.machines) { const n = v("nm-" + m.machine); if (n) nouv.nomsMachines[m.machine] = n; }
   if (hote && !nouv.nomsMachines[hote]) { const n = v("nm-" + hote); if (n) nouv.nomsMachines[hote] = n; }
   for (const k of Object.keys(SEUILS_LIB)) { const x = v("s-" + k); nouv.seuils[k] = x == null || !isFinite(x) ? R.seuils[k] : x; }
@@ -796,87 +877,93 @@ $("btn-save").addEventListener("click", async () => {
     const c = { quotaSemainePct: v("c-quotaSemainePct"), quotaResetLe: v("c-quotaResetLe"), depenseMois: v("c-depenseMois"), creditsSolde: v("c-creditsSolde"), devise: v("c-devise") };
     const change = Object.entries(c).some(([k, x]) => (x ?? null) !== (k === "quotaResetLe" ? (rel[k] ? String(rel[k]).slice(0, 16) : null) : (rel[k] ?? null)));
     if (change && Object.values(c).some((x) => x != null && x !== "USD")) {
-      const t = new Date().toISOString();
-      await db.doc("releves/" + t.slice(0, 16).replace(/:/g, "-") + "Z").set(Object.assign({ releveLe: t, source: "saisie manuelle", limiteMois: nouv.plafondCreditsUsd }, c, { quotaResetLe: c.quotaResetLe ? new Date(c.quotaResetLe).toISOString() : null }));
+      const ts = new Date().toISOString();
+      await db.doc("releves/" + ts.slice(0, 16).replace(/:/g, "-") + "Z").set(Object.assign({ releveLe: ts, source: "saisie manuelle", limiteMois: nouv.plafondCreditsUsd }, c, { quotaResetLe: c.quotaResetLe ? new Date(c.quotaResetLe).toISOString() : null }));
     }
-    $("save-msg").textContent = "Enregistré.";
-  } catch (e) { $("save-msg").textContent = "Échec : " + (e?.message || e); }
+    $("save-msg").textContent = t("Enregistré.");
+  } catch (e) { $("save-msg").textContent = t("Échec : {e}", { e: e?.message || e }); }
 });
 
 // ---------------- méthodologie ----------------
 let methodoFaite = null;
 function rendreMethodo() {
-  const S = reglagesComplets(etat.reglages).seuils;
-  const cle = JSON.stringify(S); if (methodoFaite === cle) return; methodoFaite = cle;
+  const R = reglagesComplets(etat.reglages), S = R.seuils;
+  const cle = LANGUE + JSON.stringify(S) + R.intervalleMin; if (methodoFaite === cle) return; methodoFaite = cle;
   const m = $("vue-methodo"); m.replaceChildren();
-  const h = (t) => m.append(el("h2", { style: "margin-top:22px" }, t));
-  const p = (t) => m.append(el("p", null, t));
-  const ul = (items) => m.append(el("ul", null, ...items.map((t) => el("li", null, t))));
-  const tab = (cols, rows) => m.append(el("div", { class: "tablewrap" }, table(cols.map((t, i) => ({ t, v: (r) => r[i] })), rows)));
+  const h = (x) => m.append(el("h2", { style: "margin-top:22px" }, t(x)));
+  const p = (x, q) => m.append(el("p", null, t(x, q)));
+  const ul = (items) => m.append(el("ul", null, ...items.map(([x, q]) => el("li", null, t(x, q)))));
+  const tab = (cols, rows) => m.append(el("div", { class: "tablewrap" }, table(cols.map((c, i) => ({ t: t(c), v: (r) => r[i] })), rows)));
+  const P = (x) => pct(x);
   h("1. Le besoin");
   p("Claude Code peut consommer très vite la limite d'un forfait sans signe avant-coureur : une seule session au contexte énorme suffit. Cet outil rend la consommation visible, en explique les causes et dit quoi faire, dans quel ordre, avant d'atteindre la limite. Il s'utilise directement dans Claude, sans serveur ni compte supplémentaire.");
   h("2. Comment ça marche");
-  m.append(el("div", { class: "flow" }, el("div", { class: "card" }, "Journaux Claude Code", el("br"), el("span", { class: "muted" }, "sur chaque PC")), el("span", { class: "arrow" }, "→"), el("div", { class: "card" }, "Application installée", el("br"), el("span", { class: "muted" }, "ccusage + lecture des compteurs")), el("span", { class: "arrow" }, "→"), el("div", { class: "card" }, "Base de l'artefact", el("br"), el("span", { class: "muted" }, "une ligne par machine")), el("span", { class: "arrow" }, "→"), el("div", { class: "card" }, "Tableau de bord", el("br"), el("span", { class: "muted" }, "dans Claude, partout"))));
+  const bloc = (a, b) => el("div", { class: "card" }, t(a), el("br"), el("span", { class: "muted" }, t(b)));
+  const fl = () => el("span", { class: "arrow" }, "→");
+  m.append(el("div", { class: "flow" }, bloc("Journaux Claude Code", "sur chaque PC"), fl(), bloc("Application installée", "ccusage + lecture des compteurs"), fl(), bloc("Base de l'artefact", "une ligne par machine"), fl(), bloc("Tableau de bord", "dans Claude, partout")));
   ul([
-    "Le même artefact s'ouvre de deux façons. Dans Claude (panneau, navigateur, téléphone), il affiche les données. Installé comme application depuis Claude Desktop, il peut en plus lire le disque du PC et lancer ccusage : c'est lui qui collecte.",
-    "Chaque PC où l'application est installée ajoute sa propre ligne dans la base. Les données de toutes les machines s'additionnent automatiquement.",
-    "La collecte se lance à l'ouverture de l'application, toutes les " + reglagesComplets(etat.reglages).intervalleMin + " minutes tant qu'elle reste ouverte (icône dans la zone de notification), ou à la demande.",
+    ["Le même artefact s'ouvre de deux façons. Dans Claude (panneau, navigateur, téléphone), il affiche les données. Installé comme application depuis Claude Desktop, il peut en plus lire le disque du PC et lancer ccusage : c'est lui qui collecte."],
+    ["Chaque PC où l'application est installée ajoute sa propre ligne dans la base. Les données de toutes les machines s'additionnent automatiquement."],
+    ["La collecte se lance à l'ouverture de l'application, toutes les {n} minutes tant qu'elle reste ouverte (icône dans la zone de notification), ou à la demande.", { n: R.intervalleMin }],
   ]);
   h("3. Ce qui est lu, et ce qui ne l'est jamais");
   tab(["Source", "Emplacement", "Ce qui en est extrait"], [
-    ["Journaux des sessions", "~/.claude/projects", "Compteurs de tokens, modèle et horodatage de chaque réponse. Le texte n'est jamais extrait."],
-    ["ccusage (version figée 20.1.3)", "lancé par npx, télémétrie coupée", "Coût en équivalent API par jour et par modèle, bloc de 5 h en cours, coût par session"],
-    ["Métadonnées Desktop", "dossier Claude › claude-code-sessions", "Titre et statut archivé de chaque session"],
-    ["Sections de la barre latérale", "claude_desktop_config.json", "Section de chaque session (format interne non documenté ; à défaut, regroupement par dossier)"],
+    [t("Journaux des sessions"), "~/.claude/projects", t("Compteurs de tokens, modèle et horodatage de chaque réponse. Le texte n'est jamais extrait.")],
+    [t("ccusage (version figée 20.1.3)"), t("lancé par npx, télémétrie coupée"), t("Coût en équivalent API par jour et par modèle, bloc de 5 h en cours, coût par session")],
+    [t("Métadonnées Desktop"), t("dossier Claude › claude-code-sessions"), t("Titre et statut archivé de chaque session")],
+    [t("Sections de la barre latérale"), "claude_desktop_config.json", t("Section de chaque session (format interne non documenté ; à défaut, regroupement par dossier)")],
   ]);
   p("Sont enregistrés dans la base de l'artefact : des chiffres, des titres de session, des noms de section et de dossier, le nom et le système de chaque PC. La base est privée, rattachée à ton compte Claude. Le contenu des conversations, le code et les fichiers de travail ne quittent jamais le PC.");
   h("4. Indicateurs");
   tab(["Indicateur", "Définition"], [
-    ["Équivalent API ($)", "Ce que coûterait la même consommation au tarif public de l'API (calcul ccusage). Ce n'est pas une facture, mais une mesure comparable d'un jour, d'une session ou d'une machine à l'autre."],
-    ["Semaine et projection", "Du lundi au dimanche, heure locale. La projection extrapole la semaine en cours selon la part déjà écoulée."],
-    ["Rythme de la semaine", "Projection divisée par la moyenne des 4 semaines complètes précédentes. Au-dessus de 1, la semaine consomme plus que d'habitude."],
-    ["Bloc de 5 h", "Fenêtre de 5 heures suivie par ccusage : coût par heure et projection du bloc en cours."],
-    ["Contexte", "Tokens envoyés au modèle à la dernière réponse : c'est ce qui est renvoyé à chaque tour. Rapporté à la fenêtre estimée du modèle (200 k ou 1 M)."],
-    ["Contexte reconstruit", "Réponse où plus de la moitié du contexte est réécrite dans le cache (après une pause, une compaction ou un changement de contexte), beaucoup plus chère qu'une relecture."],
-    ["Unités pondérées", "Tokens pondérés par leur coût relatif (entrée 1, sortie 5, écriture de cache 1,25, lecture de cache 0,1), pour comparer les sessions entre elles."],
-    ["Limite hebdomadaire et crédits", "Valeurs du compte Claude, sans interface officielle pour un programme : saisies dans Réglages, ou écrites par une tâche planifiée Claude."],
-    ["Valeur tirée du forfait", "Équivalent API du mois divisé par le prix du forfait."],
+    [t("Équivalent API ($)"), t("Ce que coûterait la même consommation au tarif public de l'API (calcul ccusage). Ce n'est pas une facture, mais une mesure comparable d'un jour, d'une session ou d'une machine à l'autre.")],
+    [t("Semaine et projection"), t("Du lundi au dimanche, heure locale. La projection extrapole la semaine en cours selon la part déjà écoulée.")],
+    [t("Rythme de la semaine"), t("Projection divisée par la moyenne des 4 semaines complètes précédentes. Au-dessus de 1, la semaine consomme plus que d'habitude.")],
+    [t("Bloc de 5 h"), t("Fenêtre de 5 heures suivie par ccusage : coût par heure et projection du bloc en cours.")],
+    [t("Contexte"), t("Tokens envoyés au modèle à la dernière réponse : c'est ce qui est renvoyé à chaque tour. Rapporté à la fenêtre estimée du modèle (200 k ou 1 M).")],
+    [t("Démarrage (coût fixe)"), t("Contexte de la première réponse d'une session : CLAUDE.md, skills, plugins et outils MCP envoyés avant ton premier message, puis renvoyés à chaque tour.")],
+    [t("Contexte reconstruit"), t("Réponse où plus de la moitié du contexte est réécrite dans le cache (après une pause, une compaction ou un changement de modèle ou de MCP), beaucoup plus chère qu'une relecture.")],
+    [t("Pause coûteuse"), t("Reconstruction qui suit 5 minutes ou plus d'inactivité : le cache avait expiré. Sur crédits d'utilisation, Claude Code passe le cache à 5 minutes au lieu d'une heure.")],
+    [t("Unités pondérées"), t("Tokens pondérés par leur coût relatif (entrée 1, sortie 5, écriture de cache 1,25, lecture de cache 0,1), pour comparer les sessions entre elles.")],
+    [t("Limite hebdomadaire et crédits"), t("Valeurs du compte Claude, sans interface officielle pour un programme : saisies dans Réglages, ou écrites par une tâche planifiée Claude.")],
+    [t("Valeur tirée du forfait"), t("Équivalent API du mois divisé par le prix du forfait.")],
   ]);
   h("5. Recommandations");
   p("Ce sont des indices, pas des certitudes : chaque règle affiche le chiffre qui la déclenche. Les économies sont des estimations en dollars par jour, au coût moyen observé de tes sessions. Les seuils se règlent dans l'onglet Réglages.");
-  const P = (x) => Math.round(x * 100) + " %";
   tab(["Règle", "Déclencheur", "Action", "Niveau"], [
-    ["Session gouffre", `Plus de ${P(S.gouffrePartJour)} de la consommation du jour (à partir de ${num(S.gouffreMinUnitesJour / 1e6, 1)} M unités)`, "La surveiller, la compacter", "Rouge"],
-    ["Contexte lourd", `Contexte au-delà de ${P(S.contexteLourdPct)} de la fenêtre, activité dans les ${S.contexteLourdActiviteH} h`, "/compact maintenant", "Orange"],
-    ["Contexte qui gonfle", `Sur ${S.gonflementTours} tours, au moins ${P(S.gonflementPartHausses)} de hausses et ×${S.gonflementCroissanceMin}`, "/clear puis nouvelle session avec une note de passation", "Jaune"],
-    ["Contexte reconstruit", `Reconstructions au-delà de ${P(S.reconstructionPart)} du coût de la session`, "Éviter les longues pauses en cours de tâche, scinder", "Jaune"],
-    ["Modèle surdimensionné", `Opus au-delà de ${P(S.opusPartCout)}, réponses de moins de ${S.sortieMoyenneCourte} tokens en moyenne`, "Passer sur Sonnet (/model)", "Jaune"],
-    ["Tâche terminée", `Inactive depuis ${S.termineeInactiviteJ} jours, contexte d'au moins ${P(S.termineeContextePct)}`, "Archiver", "Info"],
-    ["Section concentrée", `Section à ${P(S.sectionConcentreePart)} ou plus de la semaine, dont une session à ${P(S.sectionSessionPrincipalePart)} ou plus`, "Agir d'abord sur cette session", "—"],
-    ["Semaine au-dessus du rythme", `Projection au-delà de ×${S.projectionSemaineFacteur} la moyenne des 4 semaines`, "Alerte", "Rouge"],
-    ["Limite et crédits", `Limite hebdomadaire à ${S.alerteQuotaPct} % ; crédits à ${P(S.alerteCreditsPart)} du plafond`, "Alerte", "Rouge"],
+    [t("Session gouffre"), t("Plus de {p} de la consommation du jour (à partir de {u} M unités)", { p: P(S.gouffrePartJour), u: num(S.gouffreMinUnitesJour / 1e6, 1) }), t("La surveiller, la compacter"), t("Rouge")],
+    [t("Contexte lourd"), t("Contexte au-delà de {p} de la fenêtre, ou de {k} tokens, activité dans les {h} h", { p: P(S.contexteLourdPct), k: ktok(S.contexteAbsoluTokens), h: S.contexteLourdActiviteH }), t("/compact maintenant ; plafonner l'auto-compaction (autoCompactWindow)"), t("Orange")],
+    [t("Coût fixe élevé"), t("Contexte médian de démarrage au-delà de {k} tokens", { k: ktok(S.coutFixeTokens) }), t("/doctor et /skill-doctor ; désactiver les plugins et MCP inutiles ; alléger CLAUDE.md"), t("Orange")],
+    [t("Contexte qui gonfle"), t("Sur {n} tours, au moins {p} de hausses et ×{x}", { n: S.gonflementTours, p: P(S.gonflementPartHausses), x: S.gonflementCroissanceMin }), t("/clear puis nouvelle session avec une note de passation"), t("Jaune")],
+    [t("Pauses coûteuses"), t("Au moins {n} reconstructions après une pause, plus de {p} du coût", { n: S.pauseMin, p: P(S.pausePart) }), t("Compacter avant une pause ; sur crédits, promptCacheTtl à 1h"), t("Jaune")],
+    [t("Contexte reconstruit"), t("Autres reconstructions au-delà de {p} du coût de la session", { p: P(S.reconstructionPart) }), t("Éviter les changements de modèle ou de MCP en cours de tâche, scinder"), t("Jaune")],
+    [t("Modèle surdimensionné"), t("Opus au-delà de {p}, réponses de moins de {n} tokens en moyenne", { p: P(S.opusPartCout), n: S.sortieMoyenneCourte }), t("Passer sur Sonnet (/model)"), t("Jaune")],
+    [t("Tâche terminée"), t("Inactive depuis {n} jours, contexte d'au moins {p}", { n: S.termineeInactiviteJ, p: P(S.termineeContextePct) }), t("Archiver"), t("Info")],
+    [t("Section concentrée"), t("Section à {p} ou plus de la semaine, dont une session à {q} ou plus", { p: P(S.sectionConcentreePart), q: P(S.sectionSessionPrincipalePart) }), t("Agir d'abord sur cette session"), "—"],
+    [t("Semaine au-dessus du rythme"), t("Projection au-delà de ×{x} la moyenne des 4 semaines", { x: S.projectionSemaineFacteur }), t("Alerte"), t("Rouge")],
+    [t("Limite et crédits"), t("Limite hebdomadaire à {q} ; crédits à {p} du plafond", { q: pct(S.alerteQuotaPct / 100), p: P(S.alerteCreditsPart) }), t("Alerte"), t("Rouge")],
   ]);
   h("6. Santé de la collecte");
-  p(`Vert : collecte récente et réussie. Jaune : collecte partielle (avertissement). Orange : aucune collecte depuis plus de ${S.santeRetardH} h pendant la plage de collecte, souvent parce que l'application est fermée sur ce PC. Rouge : la dernière collecte a échoué.`);
+  p("Vert : collecte récente et réussie. Jaune : collecte partielle (avertissement). Orange : aucune collecte depuis plus de {h} h pendant la plage de collecte, souvent parce que l'application est fermée sur ce PC. Rouge : la dernière collecte a échoué.", { h: S.santeRetardH });
   h("7. Limites connues");
   ul([
-    "La collecte n'a lieu que lorsque l'application est ouverte sur le PC. ccusage relit tout l'historique disponible à chaque fois : un PC resté fermé rattrape son retard à la collecte suivante.",
-    "Claude Code efface ses journaux après 30 jours par défaut (réglage cleanupPeriodDays). Les totaux journaliers déjà collectés sont conservés dans la base.",
-    "Titres et sections viennent de fichiers internes de Claude Desktop, propres à chaque PC et non synchronisés entre machines.",
-    "Les sessions Cloud, le chat claude.ai et Cowork n'écrivent pas de journaux locaux : ils ne sont pas comptés.",
-    "À chaque nouvelle version de l'artefact, l'application redemande l'accès complet.",
-    "Les seuils de départ sont prudents : à ajuster après quelques semaines d'usage.",
+    ["La collecte n'a lieu que lorsque l'application est ouverte sur le PC. ccusage relit tout l'historique disponible à chaque fois : un PC resté fermé rattrape son retard à la collecte suivante."],
+    ["Claude Code efface ses journaux après 30 jours par défaut (réglage cleanupPeriodDays). Les totaux journaliers déjà collectés sont conservés dans la base."],
+    ["Titres et sections viennent de fichiers internes de Claude Desktop, propres à chaque PC et non synchronisés entre machines."],
+    ["Les sessions Cloud, le chat claude.ai et Cowork n'écrivent pas de journaux locaux : ils ne sont pas comptés."],
+    ["À chaque nouvelle version de l'artefact, l'application redemande l'accès complet."],
+    ["Les seuils de départ sont prudents : à ajuster après quelques semaines d'usage."],
   ]);
 }
 
 // ---------------- base ----------------
 async function demarrerBase() {
   db = await claude.use("db");
-  if (!db) { $("maj").textContent = "Base indisponible : connecte-toi à Claude."; return; }
-  const minuterie = setTimeout(() => { if (!etat.pret.machines) $("maj").textContent = "La base ne répond pas pour l'instant…"; }, 10000);
+  if (!db) { $("maj").textContent = t("Base indisponible : connecte-toi à Claude."); return; }
+  const minuterie = setTimeout(() => { if (!etat.pret.machines) $("maj").textContent = t("La base ne répond pas pour l'instant…"); }, 10000);
   const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") clearTimeout(minuterie); rendre(); if (cle === "machines" || cle === "releves") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
   suivre("machines", "machines"); suivre("conso", "conso"); suivre("sessions", "sessions"); suivre("releves", "releves");
-  db.doc("reglages/general").onSnapshot((snap) => { etat.reglages = snap.exists ? snap.data() : null; rendre(); rendreReglagesSiVisible(); planifier(); }, (e) => console.error("reglages", e));
+  db.doc("reglages/general").onSnapshot((snap) => { etat.reglages = snap.exists ? snap.data() : null; appliquerLangue(); rendre(); rendreReglagesSiVisible(); planifier(); }, (e) => console.error("reglages", e));
   await chargerHistorique();
 }
 let reglagesRendus = false;
@@ -892,7 +979,7 @@ async function accesComplet(demander) {
 async function collecter(manuel) {
   if (enCollecte || !desktop?.fs || !db) return;
   const p = await accesComplet(manuel);
-  if (p !== "granted") { if (manuel) banniere("L'accès complet est nécessaire pour lire les journaux de ce PC (état : " + p + ").", p === "denied" ? ["Gérer les permissions", () => desktop.permissions.manage()] : null); return; }
+  if (p !== "granted") { if (manuel) banniere(t("L'accès complet est nécessaire pour lire les journaux de ce PC (état : {e}).", { e: p }), p === "denied" ? [t("Gérer les permissions"), () => desktop.permissions.manage()] : null); return; }
   enCollecte = true; majBoutons();
   const debut = new Date().toISOString();
   try {
@@ -902,7 +989,7 @@ async function collecter(manuel) {
     await desktop.fs.writeFile(tmp, $("collector-src").textContent, "utf8");
     const r = await desktop.childProcess.exec(`node "${tmp}"`, { timeout: 600000 });
     const mtc = r.stdout.match(/@@SCC@@([\s\S]*)@@FIN@@/);
-    if (!mtc) throw new Error("Le collecteur n'a rien renvoyé (code " + r.code + "). " + (r.stderr || "").slice(0, 200));
+    if (!mtc) throw new Error(t("Le collecteur n'a rien renvoyé (code {c}).", { c: r.code }) + " " + (r.stderr || "").slice(0, 200));
     const o = JSON.parse(mtc[1]);
     const id = o.machine.replace(/[^A-Za-z0-9_-]/g, "_");
     const avert = o.erreurs.length ? o.erreurs.map((e) => e.etape + " : " + e.message).join(" · ").slice(0, 300) : null;
@@ -913,7 +1000,7 @@ async function collecter(manuel) {
     for (const d of o.daily) (parAn[d.date.slice(0, 4)] = parAn[d.date.slice(0, 4)] || {})[d.date] = { c: d.cout, m: d.modeles };
     for (const [an, js] of Object.entries(parAn)) {
       const ref = db.doc("historique/" + id + "_" + an);
-      const ex = (etat.historique.find((h) => h.machine === o.machine && h.annee === an) || {}).jours || {};
+      const ex = (etat.historique.find((x) => x.machine === o.machine && x.annee === an) || {}).jours || {};
       const fusion = Object.assign({}, ex, js);
       if (JSON.stringify(fusion) !== JSON.stringify(ex)) await ref.set({ machine: o.machine, annee: an, jours: fusion });
     }
@@ -924,8 +1011,8 @@ async function collecter(manuel) {
     setTimeout(() => notifier(o.machine, manuel), 1500);
   } catch (e) {
     const msg = String(e?.message || e).slice(0, 300);
-    try { if (hote) await db.doc("machines/" + hote.replace(/[^A-Za-z0-9_-]/g, "_")).set(Object.assign({}, etat.machines.find((m) => m.machine === hote) || { machine: hote }, { collecteLe: debut, statut: "echec", erreur: msg, versionApp: VERSION_APP })); } catch {}
-    banniere("Collecte en échec : " + msg);
+    try { if (hote) await db.doc("machines/" + hote.replace(/[^A-Za-z0-9_-]/g, "_")).set(Object.assign({}, etat.machines.find((x) => x.machine === hote) || { machine: hote }, { collecteLe: debut, statut: "echec", erreur: msg, versionApp: VERSION_APP })); } catch {}
+    banniere(t("Collecte en échec : {e}", { e: msg }));
   } finally { enCollecte = false; majBoutons(); }
 }
 let minuteur = null;
@@ -935,9 +1022,9 @@ function planifier() {
   const R = reglagesComplets(etat.reglages);
   if (!R.collecteAuto) return;
   minuteur = setInterval(() => {
-    const h = new Date().getHours();
-    if (h < R.heureDebut || h >= R.heureFin) return;
-    const moi = etat.machines.find((m) => m.machine === hote);
+    const hh = new Date().getHours();
+    if (hh < R.heureDebut || hh >= R.heureFin) return;
+    const moi = etat.machines.find((x) => x.machine === hote);
     if (moi && Date.now() - new Date(moi.collecteLe) < (R.intervalleMin - 2) * 60000) return;
     collecter(false);
   }, 60000);
@@ -950,9 +1037,9 @@ async function notifier(machine, peutDemander) {
   const C = window.__C; if (!C) return;
   const jour = new Date().toISOString().slice(0, 10);
   let vus = {}; try { vus = JSON.parse(localStorage.getItem("scc-notifs") || "{}"); } catch {}
-  for (const a of C.alertes.filter((a) => a.niveau === "rouge" && (!a.machine || a.machine === machine))) {
+  for (const a of C.alertes.filter((x) => x.niveau === "rouge" && (!x.machine || x.machine === machine))) {
     if (vus[a.cle] === jour) continue;
-    try { await desktop.notification.show({ body: (a.titre + " : " + a.texte).slice(0, 300) }); vus[a.cle] = jour; } catch { break; }
+    try { await desktop.notification.show({ body: (a.titre + dp() + a.texte).slice(0, 300) }); vus[a.cle] = jour; } catch { break; }
   }
   try { localStorage.setItem("scc-notifs", JSON.stringify(vus)); } catch {}
 }
@@ -964,19 +1051,19 @@ function banniere(texte, bouton) {
   b.replaceChildren(...[el("span", null, texte), bouton ? el("button", { onclick: bouton[1] }, bouton[0]) : null].filter(Boolean));
   b.hidden = false;
 }
+let installEtat = "unavailable", rafraichit = false;
 function majBoutons() {
   const a = $("actions"); a.replaceChildren();
-  if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: () => collecter(true) }, enCollecte ? "Actualisation en cours…" : "Actualiser"));
-  else if (installEtat === "available") a.append(el("button", { class: "primary", onclick: () => desktop.install.request().then(majInstall) }, "Installer comme application"));
-  else if (installEtat === "installed" && desktop?.install?.open) a.append(el("button", { onclick: () => desktop.install.open().then(majInstall) }, "Ouvrir l'application"));
-  if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: rafraichit ? "" : null, onclick: actualiserVue }, rafraichit ? "Actualisation…" : "Actualiser"));
+  if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: () => collecter(true) }, enCollecte ? t("Actualisation en cours…") : t("Actualiser")));
+  else if (installEtat === "available") a.append(el("button", { class: "primary", onclick: () => desktop.install.request().then(majInstall) }, t("Installer comme application")));
+  else if (installEtat === "installed" && desktop?.install?.open) a.append(el("button", { onclick: () => desktop.install.open().then(majInstall) }, t("Ouvrir l'application")));
+  if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: rafraichit ? "" : null, onclick: actualiserVue }, rafraichit ? t("Actualisation…") : t("Actualiser")));
 }
-let installEtat = "unavailable", rafraichit = false;
 async function actualiserVue() {
   if (!db) return;
   rafraichit = true; majBoutons();
   try { const [m, c, s, r] = await Promise.all(["machines", "conso", "sessions", "releves"].map((x) => db.collection(x).get())); etat.machines = m.docs.map((d) => d.data()); etat.conso = c.docs.map((d) => d.data()); etat.sessions = s.docs.map((d) => d.data()); etat.releves = r.docs.map((d) => d.data()); etat.pret.machines = true; await chargerHistorique(); rendreMaintenant(); }
-  catch (e) { banniere("Actualisation impossible : " + (e?.message || e)); }
+  catch (e) { banniere(t("Actualisation impossible : {e}", { e: e?.message || e })); }
   finally { rafraichit = false; majBoutons(); }
 }
 async function majInstall() { installEtat = (await desktop?.install?.state().catch(() => "unavailable")) || "unavailable"; majBoutons(); }
@@ -995,11 +1082,12 @@ async function trayInit(peutDemander) {
     const st = await desktop.permissions.state("menu-bar");
     if (st !== "granted" && !(st === "prompt" && peutDemander)) return;
     trayPose = true;
-    await desktop.tray.set({ icon: icone(true), toolTip: "Suivi Conso Claude Code", menu: [{ label: "Actualiser maintenant", click: () => collecter(true) }, { label: "Afficher", click: () => desktop.window.show() }] });
+    await desktop.tray.set({ icon: icone(true), toolTip: "Suivi Conso Claude Code", menu: [{ label: t("Actualiser maintenant"), click: () => collecter(true) }, { label: t("Afficher"), click: () => desktop.window.show() }] });
   } catch (e) { console.warn("tray", e); }
 }
 
 // ---------------- démarrage ----------------
+appliquerLangue();
 rendreMethodo();
 demarrerBase();
 desktop = await claude.use("desktop");
@@ -1008,11 +1096,11 @@ if (desktop?.fs) {
   majBoutons();
   const p = await accesComplet(false);
   if (p === "granted") { setTimeout(() => collecter(false), 3000); trayInit(false); }
-  else banniere("Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code.");
+  else banniere(t("Première utilisation sur ce PC : clique sur « Actualiser » et autorise l'accès complet pour lire les journaux de Claude Code."));
   planifier();
 } else {
   await majInstall();
-  if (installEtat !== "unavailable") banniere("Ici, « Actualiser » relit les dernières collectes de tes PC. Pour collecter sur ce PC, installe l'artefact comme application.");
+  if (installEtat !== "unavailable") banniere(t("Ici, « Actualiser » relit les dernières collectes de tes PC. Pour collecter sur ce PC, installe l'artefact comme application."));
 }
 </script>
 </body>

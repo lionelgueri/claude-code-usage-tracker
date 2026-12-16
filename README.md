@@ -21,12 +21,13 @@ Et il vit **dans Claude** : un artefact épinglé, consultable depuis le PC, le 
 
 - **Indicateurs** : aujourd'hui, semaine et projection, rythme par rapport aux 4 semaines précédentes, mois, bloc de 5 h, limite hebdomadaire, crédits, valeur tirée du forfait.
 - **Graphiques** : par semaine, par jour (60 jours), par mois et par modèle, toutes machines empilées.
-- **Recommandations chiffrées** par session, par section et globales, classées par dollars économisés par jour.
+- **Recommandations chiffrées** par session, par section et globales, classées par dollars économisés par jour : contexte lourd, contexte qui gonfle, pauses coûteuses (cache expiré), coût fixe au démarrage (CLAUDE.md, skills, plugins, MCP), modèle surdimensionné, tâche terminée.
 - **Alertes** : session gouffre, semaine au-dessus du rythme, limite hebdomadaire, plafond de crédits, collecte en échec.
 - **Plusieurs PC** : installe l'application sur chaque machine, les données s'additionnent toutes seules.
 - **Sections de Claude Desktop** : les sessions sont regroupées comme dans ta barre latérale, à défaut par dossier.
 - **Réglages** dans l'artefact : forfait, prix, plafond, seuils des règles, noms des machines.
 - **Méthodologie** complète intégrée (onglet dédié).
+- **Français et anglais** : l'interface suit automatiquement la langue de l'appareil, ou celle choisie dans Réglages.
 
 | Tableau de bord | Graphiques et actions |
 |---|---|
@@ -101,7 +102,7 @@ npm run build   # assemble dist/index.html à partir de src/
 
 ## Langues
 
-L'interface est en français. Une traduction anglaise est prévue (v0.2) ; les contributions pour d'autres langues sont bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+L'interface existe en **français** (langue source) et en **anglais** (traduction automatique, `locales/en.json`). Par défaut, elle suit la langue de l'appareil ; on peut la forcer dans Réglages. Pour ajouter une langue, il suffit d'un fichier `locales/<code>.json` : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

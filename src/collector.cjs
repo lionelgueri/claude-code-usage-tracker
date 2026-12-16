@@ -8,7 +8,7 @@ const os = require('os');
 const readline = require('readline');
 const { execSync } = require('child_process');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CCUSAGE = process.env.SCC_CCUSAGE || 'ccusage@20.1.3';
 const SKIP_CCUSAGE = process.env.SCC_SKIP_CCUSAGE === '1';
 const HOME = os.homedir();
@@ -141,7 +141,8 @@ function fenetreDe(modele, maxCtx) {
   return /opus-5|sonnet-5|fable|mythos|\[1m\]/i.test(modele || '') ? 1000000 : 200000;
 }
 async function analyserSession(fichier) {
-  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, parModele: {}, dossier: null };
+  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, unitsPause30j: 0, pauses30j: 0, ctxDepart: 0, parModele: {}, dossier: null };
+  let dernierMs = 0;
   const vus = new Set();
   let ctxTour = 0;
   const rl = readline.createInterface({ input: fs.createReadStream(fichier, { encoding: 'utf8' }), crlfDelay: Infinity });
@@ -175,9 +176,16 @@ async function analyserSession(fichier) {
     if (!s.premiere || iso < s.premiere) s.premiere = iso;
     if (!s.derniere || iso > s.derniere) s.derniere = iso;
     const ms = t.getTime();
+    if (!s.ctxDepart) s.ctxDepart = ctx;
+    const apresPause = dernierMs && ms - dernierMs >= 5 * 60000;
+    dernierMs = Math.max(dernierMs, ms);
     if (ms >= limite30) {
       s.units30j += unites; s.cacheRead30j += cr; s.cacheCreate30j += cc;
-      if (cc >= 20000 && cc >= 0.5 * ctx) { s.reconstructions30j++; s.unitsReconstruction30j += cc * W.cc; }
+      if (cc >= 20000 && cc >= 0.5 * ctx) {
+        s.reconstructions30j++; s.unitsReconstruction30j += cc * W.cc;
+        // Reconstruction après une pause de 5 minutes ou plus : le cache avait expiré.
+        if (apresPause) { s.pauses30j++; s.unitsPause30j += cc * W.cc; }
+      }
       const mod = m.model || 'inconnu';
       s.parModele[mod] = (s.parModele[mod] || 0) + unites;
     }
@@ -218,6 +226,7 @@ async function collecteSessions(meta, couts) {
           sortieMoyenne: Math.round(s.sommeSortie / s.reponses), units30j: Math.round(s.units30j), unitsJour: Math.round(s.unitsJour), unitsSem: Math.round(s.unitsSem), unitsSemPrec: Math.round(s.unitsSemPrec),
           cacheRead30j: s.cacheRead30j, cacheCreate30j: s.cacheCreate30j, reconstructions30j: s.reconstructions30j,
           partReconstruction: Math.round((s.unitsReconstruction30j / total) * 100) / 100,
+          pauses30j: s.pauses30j, partPause: Math.round((s.unitsPause30j / total) * 100) / 100, ctxDepart: s.ctxDepart,
           partOpus: Math.round((opus / total) * 100) / 100,
           modeles: Object.fromEntries(Object.entries(s.parModele).map(([k, v]) => [k, Math.round(v / total * 100) / 100])),
           reponsesParJour: Math.round(s.reponses / Math.min(joursActifs, JOURS_FENETRE) * 10) / 10,

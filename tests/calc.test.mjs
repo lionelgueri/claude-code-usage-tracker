@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chargerCalculs } from "./helpers.mjs";
 
-const { calculer, nomModele } = await chargerCalculs();
+const { calculer, nomModele, definirLangue, fmtUsd } = await chargerCalculs();
 const now = new Date("2026-12-16T16:30:00");
 const jl = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const daily = (base) => Array.from({ length: 70 }, (_, k) => { const d = new Date(now); d.setDate(d.getDate() - (69 - k)); return { date: jl(d), cout: base, tokens: 1e6, modeles: { "claude-opus-5-5": base * 0.9, "claude-haiku-5-5": base * 0.1 } }; });
@@ -50,4 +50,41 @@ test("santé : machine sans collecte récente signalée en orange", () => {
 test("noms de modèles lisibles", () => {
   assert.equal(nomModele("claude-opus-5-5"), "Opus 5.5");
   assert.equal(nomModele("claude-sonnet-5-20261001"), "Sonnet 5");
+});
+
+test("règle « pauses coûteuses » et contexte absolu au-delà de 400 k", () => {
+  const C = scenario({ sessions: [{ machine: "PC-A", sessions: [
+    session({ titre: "Pauses", pauses30j: 5, partPause: 0.3, reconstructions30j: 6, partReconstruction: 0.35, unitsSem: 2e6 }),
+    session({ titre: "Gros", contexteActuel: 450000, fenetre: 1000000, unitsSem: 1e6 }),
+  ] }] });
+  const r = (n) => C.sessionsT.find((s) => s.titre === n).recos.map((x) => x.regle);
+  assert.ok(r("Pauses").includes("pause"));
+  assert.ok(!r("Pauses").includes("reconstruction"), "les reconstructions dues aux pauses ne sont pas comptées deux fois");
+  assert.ok(r("Gros").includes("contexte-absolu"));
+});
+
+test("coût fixe élevé : alerte et action quand le démarrage médian dépasse le seuil", () => {
+  const C = scenario({ sessions: [{ machine: "PC-A", sessions: [1, 2, 3].map((i) => session({ titre: "S" + i, ctxDepart: 95000, unitsSem: 1e6 })) }] });
+  assert.ok(C.alertes.some((a) => a.cle === "cout-fixe"));
+  assert.equal(C.kpi.coutFixe, 95000);
+});
+
+test("anglais : textes traduits et montants au format américain", async () => {
+  const { readFileSync } = await import("node:fs");
+  const en = JSON.parse(readFileSync("locales/en.json", "utf8"));
+  definirLangue("auto", { en }, "en-GB");
+  try {
+    const C = scenario();
+    assert.ok(C.alertes.some((a) => a.titre === "Weekly limit"));
+    assert.equal(fmtUsd(1234.5, 0), "$1,235");
+    assert.ok(C.sessionsT.some((s) => s.recos.some((r) => r.message.startsWith("Context at"))));
+  } finally { definirLangue("fr", { en }, "fr"); }
+});
+
+test("chaque texte passé à t() a sa traduction anglaise", async () => {
+  const { readFileSync } = await import("node:fs");
+  const en = JSON.parse(readFileSync("locales/en.json", "utf8"));
+  const page = readFileSync("src/app.html", "utf8");
+  const manquants = [...page.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse('"' + m[1] + '"')).filter((k) => !(k in en));
+  assert.deepEqual([...new Set(manquants)], []);
 });

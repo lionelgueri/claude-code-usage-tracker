@@ -1,14 +1,24 @@
 // Assemble l'artefact : la page (src/app.html) + le collecteur (src/collector.cjs) en un seul fichier dist/index.html.
-import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 const page = readFileSync("src/app.html", "utf8");
 const collector = readFileSync("src/collector.cjs", "utf8");
 if (/<\/script/i.test(collector)) throw new Error("Le collecteur ne doit pas contenir </script>.");
 if (!page.includes("/*@@COLLECTOR@@*/")) throw new Error("Marqueur du collecteur absent de src/app.html.");
+if (!page.includes("/*@@LOCALES@@*/")) throw new Error("Marqueur des langues absent de src/app.html.");
+
+// Langues : locales/<code>.json, clé = texte français d'origine ; les clés commençant par « _ » sont des métadonnées.
+const locales = {};
+for (const f of readdirSync("locales").filter((x) => x.endsWith(".json")).sort()) {
+  const code = f.slice(0, -5);
+  const brut = JSON.parse(readFileSync("locales/" + f, "utf8"));
+  locales[code] = Object.fromEntries(Object.entries(brut).filter(([k]) => !k.startsWith("_")));
+}
+const localesJson = JSON.stringify(locales).replace(/</g, "\\u003c");
 
 mkdirSync("dist", { recursive: true });
-const html = page.replace("/*@@COLLECTOR@@*/", () => collector);
+const html = page.replace("/*@@LOCALES@@*/", () => localesJson).replace("/*@@COLLECTOR@@*/", () => collector);
 writeFileSync("dist/index.html", html);
 copyFileSync("assets/cover.jpg", "dist/thumb.jpg");
 

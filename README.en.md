@@ -21,18 +21,19 @@ And it lives **inside Claude**: a pinned artifact you can open from your PC, the
 
 - **Key figures**: today, week and projection, pace versus the previous 4 weeks, month, 5-hour block, weekly limit, credits, value drawn from your plan.
 - **Charts**: by week, by day (60 days), by month and model, stacked across machines.
-- **Costed recommendations** per session, per section and overall, ranked by dollars saved per day.
+- **Costed recommendations** per session, per section and overall, ranked by dollars saved per day: heavy context, growing context, costly pauses (expired cache), fixed startup cost (CLAUDE.md, skills, plugins, MCP), oversized model, finished task.
 - **Alerts**: runaway session, week above pace, weekly limit, credit cap, failed collection.
 - **Several PCs**: install the app on each machine, the data adds up on its own.
 - **Claude Desktop sections**: sessions are grouped as in your sidebar, otherwise by folder.
 - **Settings** inside the artifact: plan, price, cap, rule thresholds, machine names.
 - Full built-in **methodology** tab.
+- **English and French**: the interface follows your device language automatically, or the one chosen in Settings.
 
 | Dashboard | Charts and actions |
 |---|---|
-| ![Dashboard](docs/screenshot-dashboard.png) | ![Charts](docs/screenshot-charts.png) |
+| ![Dashboard](docs/screenshot-dashboard-en.png) | ![Charts](docs/screenshot-charts-en.png) |
 
-*Screenshots with fictitious data. The interface is in French for now; an English UI is planned for v0.2.*
+*Screenshots with fictitious data.*
 
 ## Install (5 minutes)
 
@@ -49,9 +50,9 @@ Install the "Suivi Conso Claude Code" artifact by following https://github.com/l
 
 Claude downloads the page, checks its hash, publishes it to **your** account and pins it.
 
-**2. Install it as an app.** Open the artifact in Claude Desktop and click **Installer comme application** (Install as app).
+**2. Install it as an app.** Open the artifact in Claude Desktop and click **Install as app**.
 
-**3. Run the first collection.** In the app, click **Actualiser** (Refresh) and allow **full access** (reading the logs and running ccusage). Then fill in your plan under **Réglages** (Settings).
+**3. Run the first collection.** In the app, click **Refresh** and allow **full access** (reading the logs and running ccusage). Then fill in your plan under **Settings**.
 
 Repeat steps 2 and 3 on every PC that uses Claude Code. On your phone or in a browser, just open the artifact: you see the data from all your machines.
 

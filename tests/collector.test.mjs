@@ -43,4 +43,6 @@ test("le collecteur ne renvoie que des compteurs, dédoublonnés, avec titre et 
   assert.equal(s.titre, "Démo");
   assert.equal(s.section, "SECTION A");
   assert.equal(s.dossier, "demo");
+  assert.equal(s.ctxDepart, 54010, "contexte de la première réponse");
+  assert.equal(s.pauses30j, 0, "aucune pause de 5 minutes dans ces journaux");
 });
