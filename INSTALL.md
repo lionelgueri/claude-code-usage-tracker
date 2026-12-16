@@ -35,13 +35,17 @@ Lis `index.html` en entier, comme pour tout fichier que tu n'as pas écrit. Elle
 
 Laisse l'artefact **privé**. Ne le partage pas et ne le rends jamais public : sa base contiendra les titres de session et les coûts de la personne.
 
-### 4. Épingler et expliquer la suite
+### 4. Langue de l'interface
+
+Toutes les langues sont incluses dans `index.html` : il n'y a aucun fichier de langue à télécharger. Par défaut, l'interface suit la langue de l'appareil. Si la personne t'a écrit dans une autre langue que le français, ou te demande une langue précise, enregistre-la dans la base de l'artefact, document `reglages/general`, champ `langue` (`"fr"` ou `"en"`). Avec l'outil d'écriture de la base des artefacts : opération `merge` sur ce chemin avec `{"langue": "en"}`. Elle reste modifiable dans l'onglet Réglages.
+
+### 5. Épingler et expliquer la suite
 
 Épingle l'artefact, puis dis à la personne, en quelques lignes :
 
-1. Ouvrir l'artefact dans **Claude Desktop** et cliquer sur **Installer comme application**.
-2. Dans l'application, cliquer sur **Actualiser** et autoriser l'**accès complet** (lecture des journaux de Claude Code, lancement de ccusage).
-3. Renseigner le forfait, son prix et le plafond de crédits dans l'onglet **Réglages**.
+1. Ouvrir l'artefact dans **Claude Desktop** et cliquer sur **Installer comme application** (*Install as app*).
+2. Dans l'application, cliquer sur **Actualiser** (*Refresh*) et autoriser l'**accès complet** (lecture des journaux de Claude Code, lancement de ccusage).
+3. Renseigner le forfait, son prix et le plafond de crédits dans l'onglet **Réglages** (*Settings*).
 4. Refaire les étapes 1 et 2 sur chaque PC qui utilise Claude Code.
 
 Prérequis à rappeler si besoin : Node.js 18 ou plus récent sur chaque PC.
