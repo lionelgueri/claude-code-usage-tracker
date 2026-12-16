@@ -134,12 +134,11 @@
 
 <script type="application/json" id="locales">/*@@LOCALES@@*/</script>
 <script type="text/plain" id="collector-src">/*@@COLLECTOR@@*/</script>
-<script type="text/plain" id="ligne-etat-src">/*@@LIGNE@@*/</script>
 
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.4.0";
+const VERSION_APP = "0.3.2";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -209,7 +208,7 @@ function joursParMachine(consoDocs, histDocs) {
   return res;
 }
 
-function calculer({ machines, conso, sessions, historique, reglages, releves, limites, maintenant }) {
+function calculer({ machines, conso, sessions, historique, reglages, releves, maintenant }) {
   const R = reglagesComplets(reglages);
   const S = R.seuils;
   const now = maintenant || new Date();
@@ -263,21 +262,12 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, li
   const rel = [...(releves || [])].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)))[0] || null;
   const taux = rel && rel.devise && rel.devise !== "USD" && R.prixLocal ? R.prixUsd / R.prixLocal : 1;
   const memeMois = rel && String(rel.releveLe).slice(0, 7) === today.slice(0, 7);
-  let compte = rel ? {
-    releveLe: rel.releveLe, quotaPct: rel.quotaSemainePct, resetLe: rel.quotaResetLe, source: rel.source || null,
+  const compte = rel ? {
+    releveLe: rel.releveLe, quotaPct: rel.quotaSemainePct, resetLe: rel.quotaResetLe,
     creditsMoisUsd: memeMois && rel.depenseMois != null ? rel.depenseMois * taux : null,
     limiteUsd: R.plafondCreditsUsd != null ? R.plafondCreditsUsd : (rel.limiteMois != null ? rel.limiteMois * taux : null),
     soldeUsd: rel.creditsSolde != null ? rel.creditsSolde * taux : null,
   } : null;
-  // Limites lues par la ligne d'état de Claude Code (la plus récente des PC) : prioritaires si plus fraîches que le relevé.
-  const lim = [...(limites || [])].filter((x) => x && x.maj).sort((a, b) => String(b.maj).localeCompare(String(a.maj)))[0] || null;
-  const fen = (f) => (!f ? null : f.reset && new Date(f.reset) <= now ? { pct: 0, reset: null } : f);
-  if (lim) {
-    const sem = fen(lim.semaine), cinq = fen(lim.cinqH);
-    if (!compte) compte = { creditsMoisUsd: null, limiteUsd: R.plafondCreditsUsd ?? null, soldeUsd: null };
-    if (sem && (!compte.releveLe || String(lim.maj) > String(compte.releveLe))) Object.assign(compte, { quotaPct: sem.pct, resetLe: sem.reset, releveLe: lim.maj, source: "ligne d'état" });
-    if (cinq) compte.cinqH = { pct: cinq.pct, reset: cinq.reset, maj: lim.maj };
-  }
 
   // --- Sessions et règles ---
   const toutes = [];
@@ -430,7 +420,7 @@ function appliquerLangue() {
 }
 
 // ---------------- état ----------------
-const etat = { machines: [], conso: [], sessions: [], historique: [], reglages: null, releves: [], limites: [], pret: { machines: false, conso: false, sessions: false } };
+const etat = { machines: [], conso: [], sessions: [], historique: [], reglages: null, releves: [], pret: { machines: false, conso: false, sessions: false } };
 let db = null, desktop = null, enCollecte = false, hote = null, demande = null, suiviDepuis = null, demandeEnAttente = false;
 
 // ---------------- onglets ----------------
@@ -453,7 +443,7 @@ function rendreMaintenant() {
     $("kpis").replaceChildren(el("div", { class: "card muted" }, desktop?.fs ? t("Lance la première collecte avec le bouton « Actualiser ».") : t("Installe l'application sur chaque PC qui utilise Claude Code, puis lance une collecte depuis l'application.")));
     return;
   }
-  const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, limites: etat.limites, maintenant: new Date() });
+  const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, maintenant: new Date() });
   window.__C = C;
   const derniere = etat.machines.map((m) => m.collecteLe).sort().pop();
   $("maj").textContent = t("Dernière collecte {r} · {n} machine(s) · montants en équivalent API ($)", { r: relatif(derniere), n: etat.machines.length });
@@ -468,7 +458,7 @@ function rendreKpis(C) {
     kpi(t("Semaine"), fmtUsd(k.semaine, 0), t("Projection {v}", { v: fmtUsd(k.projection, 0) })),
     kpi(t("Rythme de la semaine"), k.ratio != null ? "×" + num(k.ratio, 1) : "—", k.moyenne4 != null ? t("Moyenne 4 semaines : {v}", { v: fmtUsd(k.moyenne4, 0) }) : t("Historique insuffisant"), k.ratio != null && k.ratio >= S.projectionSemaineFacteur),
     kpi(t("Mois en cours"), fmtUsd(k.mois, 0), t("Équivalent API")),
-    kpi(t("Bloc de 5 h"), k.blocActif ? fmtUsd(k.blocCoutHeure, 1) + "/h" : "—", (k.blocActif ? t("Projection du bloc : {v}", { v: fmtUsd(k.blocProjection, 0) }) : t("Aucun bloc actif")) + (k.compte?.cinqH ? " · " + t("limite 5 h : {p}", { p: pct(k.compte.cinqH.pct / 100) }) + (k.compte.cinqH.reset ? " " + t("(réinit. {h})", { h: new Date(k.compte.cinqH.reset).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }) }) : "") : "")),
+    kpi(t("Bloc de 5 h"), k.blocActif ? fmtUsd(k.blocCoutHeure, 1) + "/h" : "—", k.blocActif ? t("Projection du bloc : {v}", { v: fmtUsd(k.blocProjection, 0) }) : t("Aucun bloc actif")),
     kpi(t("Limite hebdomadaire"), c && c.quotaPct != null ? pct(c.quotaPct / 100) : "—", c ? (c.resetLe ? t("Réinitialisation {d}", { d: quand(c.resetLe) }) + " · " : "") + t("relevé {r}", { r: relatif(c.releveLe) }) : t("À saisir dans Réglages"), c && c.quotaPct >= S.alerteQuotaPct),
     kpi(t("Crédits du mois"), c && c.creditsMoisUsd != null ? fmtUsd(c.creditsMoisUsd, 0) : "—", c && c.limiteUsd ? t("Plafond {v}", { v: fmtUsd(c.limiteUsd, 0) }) + (c.creditsMoisUsd != null ? " · " + pct(c.creditsMoisUsd / c.limiteUsd) : "") : t("Plafond à saisir dans Réglages"), c && c.limiteUsd && c.creditsMoisUsd >= S.alerteCreditsPart * c.limiteUsd),
     kpi(t("Forfait {f}", { f: k.forfait }), k.valeurTiree != null ? "×" + num(k.valeurTiree, 1) : "—", t("{v}/mois · valeur tirée ce mois", { v: fmtUsd(k.prixUsd, 0) }) + (c && c.creditsMoisUsd != null ? " · " + t("coût réel {v}", { v: fmtUsd(k.prixUsd + c.creditsMoisUsd, 0) }) : "")),
@@ -624,9 +614,6 @@ function rendreReglages() {
   const hotes = [...new Set([...etat.machines.map((m) => m.machine), ...(hote ? [hote] : [])])];
   if (!hotes.length) f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Les machines apparaissent après leur première collecte.")));
   for (const h of hotes) f.append(champ(h, t("Nom affiché pour {h}", { h }), "text", null, null, R.nomsMachines[h] || "", "nm-"));
-  f.append(el("h3", { style: "grid-column:1/-1" }, t("Limites automatiques (test)")));
-  f.append(el("div", { id: "ligne-etat", class: "small", style: "grid-column:1/-1;display:flex;flex-direction:column;gap:8px" }));
-  majLigneUI();
   f.append(el("h3", { style: "grid-column:1/-1" }, t("Compte Claude (relevé manuel)")));
   f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Aucune interface officielle ne donne ces valeurs à un programme : recopie-les depuis la page Utilisation de Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
   for (const [k, l, ty, o, a] of CHAMPS_COMPTE) f.append(champ(k, t(l), ty, o, a ? t(a) : null, rel[k], "c-"));
@@ -739,8 +726,8 @@ async function demarrerBase() {
   db = await claude.use("db");
   if (!db) { $("maj").textContent = t("Base indisponible : connecte-toi à Claude."); return; }
   const minuterie = setTimeout(() => { if (!etat.pret.machines) $("maj").textContent = t("La base ne répond pas pour l'instant…"); }, 10000);
-  const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") { clearTimeout(minuterie); rendreSuivi(); } rendre(); if (cle === "machines" || cle === "releves" || cle === "limites") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
-  suivre("machines", "machines"); suivre("conso", "conso"); suivre("sessions", "sessions"); suivre("releves", "releves"); suivre("limites", "limites");
+  const suivre = (col, cle) => db.collection(col).onSnapshot((snap) => { etat[cle] = snap.docs.map((d) => d.data()); if (cle in etat.pret) etat.pret[cle] = true; if (cle === "machines") { clearTimeout(minuterie); rendreSuivi(); } rendre(); if (cle === "machines" || cle === "releves") rendreReglagesSiVisible(); }, (e) => console.error(col, e));
+  suivre("machines", "machines"); suivre("conso", "conso"); suivre("sessions", "sessions"); suivre("releves", "releves");
   // Version la plus récente de cet artefact, inscrite dans la base à chaque mise à jour (app/version).
   db.doc("app/version").onSnapshot((snap) => { const v = snap.exists ? snap.data().version : null; if (v && plusRecente(v, VERSION_APP)) annoncerRedemarrage(v); }, (e) => console.error("version", e));
   db.doc("demandes/collecte").onSnapshot((snap) => { demande = snap.exists ? snap.data() : null; surDemande(); }, (e) => console.error("demandes", e));
@@ -800,73 +787,6 @@ async function collecter(manuel) {
   } finally { enCollecte = false; majBoutons(); if (demandeEnAttente) { demandeEnAttente = false; setTimeout(surDemande, 1000); } }
 }
 
-// ---------------- limites automatiques (ligne d'état de Claude Code) ----------------
-// Claude Code passe les limites du forfait au programme de sa ligne d'état (fonction documentée).
-// Le programme les recopie dans ~/.claude/suivi-conso/limites.json ; l'application les envoie dans la base (limites/<PC>).
-const LE_DOSSIER = "~/.claude/suivi-conso", LE_SETTINGS = "~/.claude/settings.json";
-const lireJson = async (p) => { try { return JSON.parse(await desktop.fs.readFile(p, "utf8")); } catch { return null; } };
-async function etatLigne() {
-  if (!desktop?.fs) return null;
-  const st = await lireJson(LE_SETTINGS) || {};
-  const cmd = st.statusLine?.command || "";
-  return { active: cmd.includes("suivi-conso/ligne-etat.cjs"), autre: cmd && !cmd.includes("suivi-conso/ligne-etat.cjs") ? cmd : null, fichier: await lireJson(LE_DOSSIER + "/limites.json") };
-}
-async function activerLigne() {
-  try {
-    let brut = null; try { brut = await desktop.fs.readFile(LE_SETTINGS, "utf8"); } catch {}
-    let st = {}; if (brut && brut.trim()) st = JSON.parse(brut);
-    const home = (await desktop.os.info()).homedir.replace(/\\/g, "/");
-    await desktop.fs.mkdir(LE_DOSSIER, { recursive: true });
-    await desktop.fs.writeFile(LE_DOSSIER + "/ligne-etat.cjs", $("ligne-etat-src").textContent, "utf8");
-    if (brut) await desktop.fs.writeFile(LE_DOSSIER + "/settings.avant-suivi-conso.json", brut, "utf8");
-    if (st.statusLine && !String(st.statusLine.command || "").includes("suivi-conso/ligne-etat.cjs")) await desktop.fs.writeFile(LE_DOSSIER + "/precedente.json", JSON.stringify({ command: st.statusLine.command, statusLine: st.statusLine }), "utf8");
-    st.statusLine = Object.assign({}, st.statusLine || {}, { type: "command", command: `node "${home}/.claude/suivi-conso/ligne-etat.cjs"` });
-    await desktop.fs.writeFile(LE_SETTINGS, JSON.stringify(st, null, 2) + "\n", "utf8");
-  } catch (e) { banniere(t("Activation impossible : {e}", { e: e?.message || e })); }
-  majLigneUI();
-}
-async function desactiverLigne() {
-  try {
-    const st = await lireJson(LE_SETTINGS) || {};
-    const prec = await lireJson(LE_DOSSIER + "/precedente.json");
-    if (prec?.statusLine) st.statusLine = prec.statusLine; else delete st.statusLine;
-    await desktop.fs.writeFile(LE_SETTINGS, JSON.stringify(st, null, 2) + "\n", "utf8");
-    const home = (await desktop.os.info()).homedir;
-    await desktop.shell.trashItem(home + (home.includes("\\") ? "\\.claude\\suivi-conso" : "/.claude/suivi-conso")).catch(() => {});
-  } catch (e) { banniere(t("Désactivation impossible : {e}", { e: e?.message || e })); }
-  majLigneUI();
-}
-let dernierEnvoiLimites = null;
-async function envoyerLimites() {
-  if (!db || !hote || !desktop?.fs) return;
-  const f = await lireJson(LE_DOSSIER + "/limites.json");
-  if (!f) return;
-  const cle = (f.limites?.maj || "") + "|" + (f.dernierAppel || "");
-  if (cle === dernierEnvoiLimites) return;
-  try { await db.doc("limites/" + idMachine(hote)).set(Object.assign({ machine: hote, dernierAppel: f.dernierAppel || null, versionClaudeCode: f.version || null }, f.limites || {})); dernierEnvoiLimites = cle; } catch (e) { console.warn("limites", e); }
-}
-async function majLigneUI() {
-  const box = $("ligne-etat"); if (!box) return;
-  const nomsPC = (m) => reglagesComplets(etat.reglages).nomsMachines[m] || m;
-  const lignesBase = etat.limites.map((l) => el("div", { class: "muted" }, nomsPC(l.machine) + dp() + (l.maj ? t("limites reçues {r} (5 h : {a}, semaine : {b})", { r: relatif(l.maj), a: l.cinqH ? pct(l.cinqH.pct / 100) : "—", b: l.semaine ? pct(l.semaine.pct / 100) : "—" }) : t("ligne d'état appelée {r}, sans limites pour l'instant", { r: relatif(l.dernierAppel) }))));
-  if (!desktop?.fs) {
-    box.replaceChildren(el("div", null, t("Les limites de 5 h et de la semaine peuvent être lues automatiquement par Claude Code sur chaque PC. Active-les depuis l'application installée, onglet Réglages.")), ...lignesBase);
-    return;
-  }
-  const e = await etatLigne();
-  const f = e?.fichier;
-  let txt;
-  if (!e?.active) txt = t("Non activé sur ce PC. « Activer » ajoute une ligne d'état dans le fichier de réglages de Claude Code (~/.claude/settings.json) ; ta ligne d'état actuelle, s'il y en a une, reste affichée.");
-  else if (!f?.dernierAppel) txt = t("Activé. Envoie maintenant un message dans une session Claude Code, de préférence dans l'onglet Code de Claude Desktop, puis reviens ici : le résultat s'affiche en moins d'une minute. Si rien ne change, c'est que cet endroit n'exécute pas la ligne d'état.");
-  else if (!f.limites) txt = t("La ligne d'état a été appelée {r}, mais sans limites : envoie un autre message pour que Claude Code reçoive une réponse.", { r: relatif(f.dernierAppel) });
-  else txt = t("Ça marche : dernier appel {r}, limites reçues {m} (5 h : {a}, semaine : {b}). Si le dernier appel ne bouge pas après un message dans Claude Desktop, c'est que seul le terminal exécute la ligne d'état.", { r: relatif(f.dernierAppel), m: relatif(f.limites.maj), a: f.limites.cinqH ? pct(f.limites.cinqH.pct / 100) : "—", b: f.limites.semaine ? pct(f.limites.semaine.pct / 100) : "—" });
-  box.replaceChildren(el("div", null, txt), el("div", null, e?.active
-    ? el("button", { type: "button", onclick: desactiverLigne }, t("Désactiver (retire la ligne d'état et met le dossier suivi-conso à la Corbeille)"))
-    : el("button", { type: "button", class: "primary", onclick: activerLigne }, t("Activer sur ce PC"))), ...lignesBase);
-  envoyerLimites();
-}
-setInterval(() => { if (!$("vue-reglages")?.hidden) majLigneUI(); }, 20000);
-
 // ---------------- actualiser à distance ----------------
 // Partout, « Actualiser » dépose une demande dans la base (demandes/collecte).
 // L'application ouverte sur chaque PC est prévenue par la base, collecte, puis met à jour sa fiche machines/<PC>.
@@ -910,7 +830,6 @@ function demarrerPresence() {
   // Filet de sécurité : relit la demande chaque minute au cas où la notification de la base serait retardée.
   setInterval(async () => {
     if (++n % 5 === 0) signalerPresence();
-    envoyerLimites();
     try { const s = await db.doc("demandes/collecte").get(); demande = s.exists ? s.data() : null; surDemande(); } catch {}
   }, 60000);
 }

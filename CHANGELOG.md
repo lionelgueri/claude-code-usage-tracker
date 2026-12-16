@@ -1,9 +1,5 @@
 # Changelog
 
-## 0.4.0 — 2026-12-16 (test)
-- Limites automatiques : une ligne d'état de Claude Code (fonction documentée) recopie les limites de 5 h et de la semaine dans `~/.claude/suivi-conso/limites.json` ; l'application les envoie dans la base (`limites/<PC>`) chaque minute. Activation et désactivation depuis Réglages ; la ligne d'état existante reste affichée.
-- La carte « Bloc de 5 h » affiche la limite de 5 h et sa réinitialisation ; « Limite hebdomadaire » prend la valeur la plus récente entre la ligne d'état et le relevé du compte.
-
 ## 0.3.2 — 2026-12-16
 - Chaque alerte générale nomme les sessions en cause : « Coût fixe élevé » cite les sessions qui démarrent le plus lourd (avec leur PC et leur taille) et dit si la cause est commune à toutes les sessions ou propre à certains projets ; « Semaine au-dessus du rythme », « Limite hebdomadaire » et « Plafond de crédits » citent les trois sessions qui pèsent le plus cette semaine.
 - Nouvelle recommandation par session « Démarrage lourd » (au-delà de 80 k tokens avant le premier message).

@@ -314,19 +314,5 @@
  "Démarrage lourd": "Heavy startup",
  "Une session démarre au-delà de {k} tokens": "A session starts above {k} tokens",
  "/context au début de cette session pour voir ce qui pèse": "/context at the start of that session to see what weighs",
- "{n} session(s) au démarrage lourd": "{n} session(s) with a heavy startup",
- "limite 5 h : {p}": "5-hour limit: {p}",
- "(réinit. {h})": "(resets {h})",
- "Limites automatiques (test)": "Automatic limits (test)",
- "Activation impossible : {e}": "Could not enable: {e}",
- "Désactivation impossible : {e}": "Could not disable: {e}",
- "limites reçues {r} (5 h : {a}, semaine : {b})": "limits received {r} (5 h: {a}, week: {b})",
- "ligne d'état appelée {r}, sans limites pour l'instant": "status line called {r}, no limits yet",
- "Les limites de 5 h et de la semaine peuvent être lues automatiquement par Claude Code sur chaque PC. Active-les depuis l'application installée, onglet Réglages.": "The 5-hour and weekly limits can be read automatically by Claude Code on each PC. Turn this on from the installed app, Settings tab.",
- "Non activé sur ce PC. « Activer » ajoute une ligne d'état dans le fichier de réglages de Claude Code (~/.claude/settings.json) ; ta ligne d'état actuelle, s'il y en a une, reste affichée.": "Not enabled on this PC. \"Enable\" adds a status line to Claude Code's settings file (~/.claude/settings.json); your current status line, if any, keeps showing.",
- "Activé. Envoie maintenant un message dans une session Claude Code, de préférence dans l'onglet Code de Claude Desktop, puis reviens ici : le résultat s'affiche en moins d'une minute. Si rien ne change, c'est que cet endroit n'exécute pas la ligne d'état.": "Enabled. Now send a message in a Claude Code session, ideally in Claude Desktop's Code tab, then come back here: the result shows within a minute. If nothing changes, that place doesn't run the status line.",
- "La ligne d'état a été appelée {r}, mais sans limites : envoie un autre message pour que Claude Code reçoive une réponse.": "The status line was called {r}, but without limits: send another message so Claude Code gets a response.",
- "Ça marche : dernier appel {r}, limites reçues {m} (5 h : {a}, semaine : {b}). Si le dernier appel ne bouge pas après un message dans Claude Desktop, c'est que seul le terminal exécute la ligne d'état.": "It works: last call {r}, limits received {m} (5 h: {a}, week: {b}). If the last call doesn't move after a message in Claude Desktop, only the terminal runs the status line.",
- "Désactiver (retire la ligne d'état et met le dossier suivi-conso à la Corbeille)": "Disable (removes the status line and moves the suivi-conso folder to the Recycle Bin)",
- "Activer sur ce PC": "Enable on this PC"
+ "{n} session(s) au démarrage lourd": "{n} session(s) with a heavy startup"
 }
