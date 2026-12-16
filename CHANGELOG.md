@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — 2026-12-16
+- Limite hebdomadaire et crédits deviennent facultatifs : sans relevé, les cartes affichent « Non suivi » et un lien vers la page Utilisation, sans réclamer de saisie.
+- Réglages, rubrique « Options » : saisie manuelle repliée, et relevé automatique (avancé) expliqué, avec le texte de la tâche planifiée à copier. Rien n'est créé sans que l'utilisateur le décide.
+
 ## 0.4.1 — 2026-12-16
 - Test abandonné : lire les limites par la ligne d'état de Claude Code (0.4.0). L'onglet Code de Claude Desktop n'exécute pas la ligne d'état, les limites ne remontaient donc pas. Si le test avait été activé, l'application remet les réglages de Claude Code comme avant et met le dossier `~/.claude/suivi-conso` à la Corbeille.
 

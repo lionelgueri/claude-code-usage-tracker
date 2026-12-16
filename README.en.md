@@ -95,7 +95,8 @@ Update my "Suivi Conso Claude Code" artifact by following https://github.com/lio
 
 - Collection only runs while the app is open (tray icon); a PC that was off catches up on the next collection.
 - Amounts are **API-equivalent** costs computed by ccusage, not bills.
-- The weekly limit and account credits have no official interface: enter them under Settings.
+- The weekly limit and account credits have no official interface. By default they are not tracked: the cards link to your Usage page. Settings offers two options: **manual entry**, or an **automatic reading (advanced)**, a Claude scheduled task you create yourself that reads your Usage page in Claude Desktop's built-in browser, read-only, a few times a day.
+- Claude Code's status line does pass these limits, but Claude Desktop's Code tab doesn't run it (tested in 0.4.0), so that route was dropped.
 - Titles and sections come from undocumented internal files of Claude Desktop.
 - Cloud sessions, claude.ai chat and Cowork are not counted.
 

@@ -138,7 +138,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.4.1";
+const VERSION_APP = "0.4.2";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -450,6 +450,7 @@ function rendreMaintenant() {
   rendreKpis(C); rendreSante(C); rendreGraphes(C); rendreAlertes(C); rendreSections(C); rendreSessions(C);
 }
 
+const lienUsage = () => el("span", null, t("Non suivi") + " · ", el("a", { href: "https://claude.ai/settings/usage", target: "_blank", rel: "noopener" }, t("Voir ma page Utilisation")));
 function kpi(lbl, val, det, alerte) { return el("div", { class: "card kpi" + (alerte ? " alerte" : "") }, el("div", { class: "lbl" }, lbl), el("div", { class: "val" }, val), det ? el("div", { class: "det" }, det) : null); }
 function rendreKpis(C) {
   const k = C.kpi, S = C.R.seuils, c = k.compte;
@@ -459,8 +460,8 @@ function rendreKpis(C) {
     kpi(t("Rythme de la semaine"), k.ratio != null ? "×" + num(k.ratio, 1) : "—", k.moyenne4 != null ? t("Moyenne 4 semaines : {v}", { v: fmtUsd(k.moyenne4, 0) }) : t("Historique insuffisant"), k.ratio != null && k.ratio >= S.projectionSemaineFacteur),
     kpi(t("Mois en cours"), fmtUsd(k.mois, 0), t("Équivalent API")),
     kpi(t("Bloc de 5 h"), k.blocActif ? fmtUsd(k.blocCoutHeure, 1) + "/h" : "—", k.blocActif ? t("Projection du bloc : {v}", { v: fmtUsd(k.blocProjection, 0) }) : t("Aucun bloc actif")),
-    kpi(t("Limite hebdomadaire"), c && c.quotaPct != null ? pct(c.quotaPct / 100) : "—", c ? (c.resetLe ? t("Réinitialisation {d}", { d: quand(c.resetLe) }) + " · " : "") + t("relevé {r}", { r: relatif(c.releveLe) }) : t("À saisir dans Réglages"), c && c.quotaPct >= S.alerteQuotaPct),
-    kpi(t("Crédits du mois"), c && c.creditsMoisUsd != null ? fmtUsd(c.creditsMoisUsd, 0) : "—", c && c.limiteUsd ? t("Plafond {v}", { v: fmtUsd(c.limiteUsd, 0) }) + (c.creditsMoisUsd != null ? " · " + pct(c.creditsMoisUsd / c.limiteUsd) : "") : t("Plafond à saisir dans Réglages"), c && c.limiteUsd && c.creditsMoisUsd >= S.alerteCreditsPart * c.limiteUsd),
+    kpi(t("Limite hebdomadaire"), c && c.quotaPct != null ? pct(c.quotaPct / 100) : "—", c && c.quotaPct != null ? (c.resetLe ? t("Réinitialisation {d}", { d: quand(c.resetLe) }) + " · " : "") + t("relevé {r}", { r: relatif(c.releveLe) }) : lienUsage(), c && c.quotaPct >= S.alerteQuotaPct),
+    kpi(t("Crédits du mois"), c && c.creditsMoisUsd != null ? fmtUsd(c.creditsMoisUsd, 0) : "—", c && c.creditsMoisUsd != null ? (c.limiteUsd ? t("Plafond {v}", { v: fmtUsd(c.limiteUsd, 0) }) + " · " + pct(c.creditsMoisUsd / c.limiteUsd) : t("relevé {r}", { r: relatif(c.releveLe) })) : lienUsage(), c && c.limiteUsd && c.creditsMoisUsd >= S.alerteCreditsPart * c.limiteUsd),
     kpi(t("Forfait {f}", { f: k.forfait }), k.valeurTiree != null ? "×" + num(k.valeurTiree, 1) : "—", t("{v}/mois · valeur tirée ce mois", { v: fmtUsd(k.prixUsd, 0) }) + (c && c.creditsMoisUsd != null ? " · " + t("coût réel {v}", { v: fmtUsd(k.prixUsd + c.creditsMoisUsd, 0) }) : "")),
   ];
   $("kpis").replaceChildren(...cartes);
@@ -614,9 +615,18 @@ function rendreReglages() {
   const hotes = [...new Set([...etat.machines.map((m) => m.machine), ...(hote ? [hote] : [])])];
   if (!hotes.length) f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Les machines apparaissent après leur première collecte.")));
   for (const h of hotes) f.append(champ(h, t("Nom affiché pour {h}", { h }), "text", null, null, R.nomsMachines[h] || "", "nm-"));
-  f.append(el("h3", { style: "grid-column:1/-1" }, t("Compte Claude (relevé manuel)")));
-  f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Aucune interface officielle ne donne ces valeurs à un programme : recopie-les depuis la page Utilisation de Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
-  for (const [k, l, ty, o, a] of CHAMPS_COMPTE) f.append(champ(k, t(l), ty, o, a ? t(a) : null, rel[k], "c-"));
+  f.append(el("h3", { style: "grid-column:1/-1" }, t("Options : limites et crédits du compte")));
+  f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Facultatif : le tableau de bord fonctionne sans. La limite de la semaine et les crédits ne sont fournis à aucun programme par une interface officielle ; ils ne figurent que sur la page Utilisation de ton compte Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
+  const manuel = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Saisie manuelle")));
+  const gm = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
+  for (const [k, l, ty, o, a] of CHAMPS_COMPTE) gm.append(champ(k, t(l), ty, o, a ? t(a) : null, rel[k], "c-"));
+  manuel.append(el("div", { class: "muted small", style: "margin-top:8px" }, t("Recopie les valeurs de ta page Utilisation, puis clique sur Enregistrer.")), gm);
+  f.append(manuel);
+  f.append(el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Relevé automatique (avancé)")),
+    el("div", { class: "small", style: "margin-top:8px;display:flex;flex-direction:column;gap:8px" },
+      el("div", null, t("Une tâche planifiée de Claude, que tu crées toi-même, ouvre ta page Utilisation dans le navigateur intégré de Claude Desktop, sur un de tes PC, quelques fois par jour. Elle lit les valeurs en lecture seule, sans cliquer sur rien, et les écrit dans la base de cet artefact. Elle tourne en Haiku et ne fonctionne que si ce PC est allumé avec Claude Desktop ouvert.")),
+      el("div", { class: "muted" }, t("Pour l'activer : copie le texte ci-dessous et colle-le dans une conversation Claude, sur le PC choisi. Pour l'arrêter, demande à Claude de supprimer la tâche « Relevé compte Claude ».")),
+      el("div", null, el("button", { type: "button", onclick: copierTacheReleve }, t("Copier le texte de la tâche"))))));
   const det = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Seuils des règles (avancé)")));
   const g = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
   for (const [k, l] of Object.entries(SEUILS_LIB)) g.append(champ(k, t(l), "number", null, t("Défaut : {v}", { v: DEFAUTS.seuils[k] }), R.seuils[k], "s-"));
@@ -902,6 +912,13 @@ async function notifier(machine, peutDemander) {
     try { await desktop.notification.show({ body: (a.titre + dp() + a.texte).slice(0, 300) }); vus[a.cle] = jour; } catch { break; }
   }
   try { localStorage.setItem("scc-notifs", JSON.stringify(vus)); } catch {}
+}
+
+// ---------------- relevé automatique du compte (option avancée) ----------------
+const texteTacheReleve = () => t("Crée une tâche planifiée « Relevé compte Claude » qui tourne sur ce PC, en semaine à 8 h 41, 12 h 41 et 18 h 41 (heure de Paris), avec le modèle Haiku, et cette consigne :") + "\n\n" + t("Relevé du compte Claude pour l'artefact « Suivi Conso Claude Code ». Tâche en lecture seule : ne clique sur aucun bouton qui modifie le compte (achat, recharge, limite, réglage). 1. Ouvre https://claude.ai/settings/usage dans le navigateur intégré de Claude Desktop et lis la page sous forme de texte. 2. Relève : le pourcentage utilisé de la limite de la semaine et sa prochaine réinitialisation, le solde de crédits, les crédits dépensés ce mois-ci, le plafond mensuel de dépense, l'état de la recharge automatique et la devise affichée. 3. Trouve mon artefact « Suivi Conso Claude Code » et écris dans sa base, opération set, au chemin releves/<AAAA-MM-JJTHH-MMZ> (heure UTC, deux-points remplacés par des tirets), exactement ces champs : releveLe (ISO 8601 UTC), quotaSemainePct, quotaResetLe (ISO 8601), creditsSolde, depenseMois, limiteMois, devise (EUR ou USD), rechargeAuto (booléen), source (\"claude.ai/settings/usage\"). Mets null pour une valeur introuvable et ne modifie rien d'autre. 4. Termine par un résumé d'une ligne. Si la page demande une connexion, n'écris rien et dis-le en une phrase.");
+async function copierTacheReleve() {
+  try { await navigator.clipboard.writeText(texteTacheReleve()); banniere(t("Texte copié : colle-le dans une conversation Claude, sur le PC qui fera les relevés.")); }
+  catch { banniere(t("Copie impossible. Colle ce texte dans une conversation Claude : {c}", { c: texteTacheReleve() })); }
 }
 
 // ---------------- mises à jour ----------------

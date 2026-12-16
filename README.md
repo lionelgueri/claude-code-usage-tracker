@@ -95,7 +95,8 @@ Mets à jour mon artefact « Suivi Conso Claude Code » en suivant https://githu
 
 - La collecte n'a lieu que lorsque l'application est ouverte (icône dans la zone de notification) ; un PC fermé rattrape son retard à la collecte suivante.
 - Les montants sont des **équivalents API** calculés par ccusage, pas des factures.
-- La limite hebdomadaire et les crédits du compte n'ont pas d'interface officielle : ils se saisissent dans Réglages.
+- La limite hebdomadaire et les crédits du compte n'ont pas d'interface officielle. Par défaut, ils ne sont pas suivis : les cartes renvoient vers ta page Utilisation. Deux options dans Réglages : la **saisie manuelle**, ou un **relevé automatique (avancé)**, une tâche planifiée de Claude que tu crées toi-même et qui lit ta page Utilisation dans le navigateur intégré de Claude Desktop, en lecture seule, quelques fois par jour.
+- La ligne d'état de Claude Code transmet ces limites, mais l'onglet Code de Claude Desktop ne l'exécute pas (testé en version 0.4.0) : cette piste est écartée.
 - Titres et sections viennent de fichiers internes de Claude Desktop, non documentés.
 - Les sessions Cloud, le chat claude.ai et Cowork ne sont pas comptés.
 
