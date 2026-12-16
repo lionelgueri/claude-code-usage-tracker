@@ -9,7 +9,10 @@ import { execFileSync } from "node:child_process";
 function fixtures() {
   const home = mkdtempSync(join(tmpdir(), "ccut-home-"));
   const proj = join(home, ".claude", "projects", "C--work-demo");
-  const app = join(home, ".config", "Claude");
+  // Emplacement du dossier de Claude Desktop selon le système, comme dans le collecteur.
+  const app = process.platform === "win32" ? join(home, "AppData", "Roaming", "Claude")
+    : process.platform === "darwin" ? join(home, "Library", "Application Support", "Claude")
+    : join(home, ".config", "Claude");
   mkdirSync(proj, { recursive: true });
   mkdirSync(join(app, "claude-code-sessions", "acc", "org"), { recursive: true });
   const now = Date.now(), lignes = [];
@@ -31,7 +34,7 @@ function fixtures() {
 
 test("le collecteur ne renvoie que des compteurs, dédoublonnés, avec titre et section", () => {
   const home = fixtures();
-  const out = execFileSync(process.execPath, ["src/collector.cjs"], { env: { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: join(home, ".config"), SCC_SKIP_CCUSAGE: "1" }, encoding: "utf8" });
+  const out = execFileSync(process.execPath, ["src/collector.cjs"], { env: { ...process.env, HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData", "Roaming"), XDG_CONFIG_HOME: join(home, ".config"), CLAUDE_CONFIG_DIR: "", SCC_SKIP_CCUSAGE: "1" }, encoding: "utf8" });
   assert.ok(!/SECRET/.test(out), "aucun texte de conversation dans la sortie");
   const o = JSON.parse(out.match(/@@SCC@@([\s\S]*)@@FIN@@/)[1]);
   const s = o.sessions[0];
