@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.2 — 2026-12-17
+- Bouton « – » dans l'application installée : la fenêtre se réduit près de l'horloge (zone de notification) et l'application continue de collecter. L'icône près de l'horloge, menu « Afficher », la fait réapparaître.
+
 ## 0.5.1 — 2026-12-17
 - Réglages : une phrase en tête précise que les réglages du tableau de bord (affichage, collecte, seuils) ne changent rien à Claude ; seule la rubrique « Réglages de Claude Code » modifie Claude Code, et seulement sur clic. Les seuils avancés disent qu'ils ne décident que de l'affichage des alertes.
 

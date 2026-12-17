@@ -139,7 +139,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.5.1";
+const VERSION_APP = "0.5.2";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -1093,6 +1093,8 @@ let installEtat = "unavailable";
 function majBoutons() {
   const a = $("actions"); a.replaceChildren();
   if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: demanderCollecte }, enCollecte ? t("Actualisation en cours…") : t("Actualiser")));
+  // Réduire : la fenêtre se cache, l'icône reste près de l'horloge (menu « Afficher » pour la rouvrir). L'application continue de tourner.
+  if (desktop?.window) a.append(el("button", { title: t("Réduire près de l'horloge"), "aria-label": t("Réduire près de l'horloge"), style: "min-width:40px;font-weight:700", onclick: () => { trayInit(true).finally(() => desktop.window.hide().catch(() => {})); } }, "–"));
   else if (installEtat === "available") a.append(el("button", { class: "primary", onclick: () => desktop.install.request().then(majInstall) }, t("Installer comme application")));
   else if (installEtat === "installed" && desktop?.install?.open) a.append(el("button", { onclick: () => desktop.install.open().then(majInstall) }, t("Ouvrir l'application")));
   if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: suiviDepuis ? "" : null, onclick: demanderCollecte }, suiviDepuis ? t("Actualisation…") : t("Actualiser")));
