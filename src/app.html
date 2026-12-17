@@ -139,7 +139,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.5.3";
+const VERSION_APP = "0.5.4";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -883,7 +883,13 @@ function rendreReglagesCC() {
   const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, maintenant: new Date() });
   const surCredits = !!(C.kpi.compte && C.kpi.compte.creditsMoisUsd > 0);
   const nomsPC = (m) => reglagesComplets(etat.reglages).nomsMachines[m] || m;
+  if (desktop?.fs && !hote) { try { hote = localStorage.getItem("scc-hote"); } catch {} }
   const blocs = [el("div", { class: "muted" }, t("Ces réglages réduisent la consommation sans changer ta façon de travailler. Sur le PC où tu te trouves, coche ceux que tu veux, ajuste les valeurs si besoin, vérifie l'aperçu, puis enregistre. Une copie est gardée pour pouvoir annuler."))];
+  // Hors de l'application installée (Claude, navigateur, téléphone), on ne peut que consulter : on le dit clairement.
+  if (!desktop?.fs) blocs.push(el("div", { class: "card", style: "border-color:var(--accent)" },
+    el("strong", null, t("Pour modifier ces réglages, ouvre l'application installée sur le PC concerné.")),
+    el("div", { class: "muted" }, t("Ici, la page ne peut pas écrire sur ton PC : elle affiche seulement l'état de chaque PC. Dans l'application, chaque réglage a une case à cocher et une valeur modifiable.")),
+    installEtat === "installed" && desktop?.install?.open ? el("div", { style: "margin-top:8px" }, el("button", { type: "button", class: "primary", onclick: () => desktop.install.open().then(majInstall) }, t("Ouvrir l'application"))) : null));
   for (const m of etat.machines) {
     const cfg = m.configClaude;
     const ici = !!desktop?.fs && m.machine === hote;
@@ -1150,8 +1156,6 @@ let installEtat = "unavailable";
 function majBoutons() {
   const a = $("actions"); a.replaceChildren();
   if (desktop?.fs) a.append(el("button", { class: "primary", disabled: enCollecte ? "" : null, onclick: demanderCollecte }, enCollecte ? t("Actualisation en cours…") : t("Actualiser")));
-  // Réduire : la fenêtre se cache, l'icône reste près de l'horloge (menu « Afficher » pour la rouvrir). L'application continue de tourner.
-  if (desktop?.window) a.append(el("button", { title: t("Réduire près de l'horloge"), "aria-label": t("Réduire près de l'horloge"), style: "min-width:40px;font-weight:700", onclick: () => { trayInit(true).finally(() => desktop.window.hide().catch(() => {})); } }, "–"));
   else if (installEtat === "available") a.append(el("button", { class: "primary", onclick: () => desktop.install.request().then(majInstall) }, t("Installer comme application")));
   else if (installEtat === "installed" && desktop?.install?.open) a.append(el("button", { onclick: () => desktop.install.open().then(majInstall) }, t("Ouvrir l'application")));
   if (!desktop?.fs) a.append(el("button", { class: installEtat === "available" || (installEtat === "installed" && desktop?.install?.open) ? "" : "primary", disabled: suiviDepuis ? "" : null, onclick: demanderCollecte }, suiviDepuis ? t("Actualisation…") : t("Actualiser")));

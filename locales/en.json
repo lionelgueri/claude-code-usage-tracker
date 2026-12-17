@@ -371,7 +371,6 @@
  "Changements de modèle : nombre minimal": "Model switches: minimum count",
  "Ces réglages ne concernent que ce tableau de bord : affichage, collecte et seuils d'alerte. Ils ne changent rien à Claude. Seule la rubrique « Réglages de Claude Code », plus bas, modifie Claude Code, et seulement quand tu cliques sur son bouton.": "These settings only affect this dashboard: display, collection and alert thresholds. They change nothing in Claude. Only the \"Claude Code settings\" section, further down, changes Claude Code, and only when you click its button.",
  "Ces seuils décident seulement quand une alerte ou une recommandation s'affiche.": "These thresholds only decide when an alert or a recommendation shows.",
- "Réduire près de l'horloge": "Minimize to the system tray",
  "Ces réglages réduisent la consommation sans changer ta façon de travailler. Sur le PC où tu te trouves, coche ceux que tu veux, ajuste les valeurs si besoin, vérifie l'aperçu, puis enregistre. Une copie est gardée pour pouvoir annuler.": "These settings reduce usage without changing how you work. On the PC you're on, tick the ones you want, adjust the values if needed, check the preview, then save. A copy is kept so you can undo.",
  "Actuellement : {v}": "Currently: {v}",
  "Actuellement : non défini, Claude Code décide": "Currently: not set, Claude Code decides",
@@ -388,5 +387,7 @@
  "Enregistré. Les prochaines sessions de Claude Code en tiennent compte.": "Saved. The next Claude Code sessions will use it.",
  "Claude Code résume la conversation dès qu'elle atteint cette taille. Chaque réponse coûte alors moins cher. Recommandé : 400 000.": "Claude Code summarizes the conversation once it reaches this size. Each reply then costs less. Recommended: 400,000.",
  "Taille maximale de ce qu'un outil connecté à Claude (un MCP, par exemple Power BI) peut renvoyer d'un coup. Recommandé : 8 000.": "Maximum size a tool connected to Claude (an MCP, for example Power BI) can return at once. Recommended: 8,000.",
- "Le résultat d'une commande lancée par Claude est coupé au-delà de cette longueur. Recommandé : 20 000.": "The output of a command run by Claude is cut beyond this length. Recommended: 20,000."
+ "Le résultat d'une commande lancée par Claude est coupé au-delà de cette longueur. Recommandé : 20 000.": "The output of a command run by Claude is cut beyond this length. Recommended: 20,000.",
+ "Pour modifier ces réglages, ouvre l'application installée sur le PC concerné.": "To change these settings, open the installed app on that PC.",
+ "Ici, la page ne peut pas écrire sur ton PC : elle affiche seulement l'état de chaque PC. Dans l'application, chaque réglage a une case à cocher et une valeur modifiable.": "Here, the page can't write to your PC: it only shows each PC's state. In the app, each setting has a checkbox and an editable value."
 }

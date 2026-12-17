@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4 — 2026-12-17
+- Bouton « – » retiré : sous Windows, il faisait la même chose que le bouton Réduire de la fenêtre.
+- Réglages de Claude Code : hors de l'application installée (Claude, navigateur, téléphone), un encadré explique que la modification se fait dans l'application du PC, avec un bouton pour l'ouvrir. Dans l'application, le PC courant est reconnu même avant sa première collecte de la nouvelle version.
+
 ## 0.5.3 — 2026-12-17
 - Réglages de Claude Code, sur le PC où l'on se trouve : une case à cocher par réglage, les valeurs chiffrées modifiables (préremplies avec la recommandation ou la valeur actuelle), la valeur actuelle affichée, et un aperçu de ce qui sera écrit ou retiré dans `settings.json`, avec le chemin du fichier et le moment où cela prend effet. Décocher un réglage déjà en place le retire.
 
