@@ -139,7 +139,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.5.0";
+const VERSION_APP = "0.5.1";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -629,6 +629,7 @@ function rendreReglages() {
   const R = reglagesComplets(etat.reglages);
   const rel = [...etat.releves].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)))[0] || {};
   const f = $("form-reg"); f.replaceChildren();
+  f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Ces réglages ne concernent que ce tableau de bord : affichage, collecte et seuils d'alerte. Ils ne changent rien à Claude. Seule la rubrique « Réglages de Claude Code », plus bas, modifie Claude Code, et seulement quand tu cliques sur son bouton.")));
   f.append(el("h3", { style: "grid-column:1/-1;margin-top:0" }, t("Langue, forfait et collecte")));
   f.append(champ("langue", t("Langue de l'interface"), "select", LANGUES.map(([v, l]) => [v, v === "auto" ? t(l) : l]), null, R.langue));
   for (const [k, l, ty, o, a] of CHAMPS) f.append(champ(k, t(l), ty, o && k === "forfait" ? o.map((x) => [x, t(x)]) : o, a ? t(a) : null, R[k]));
@@ -651,7 +652,7 @@ function rendreReglages() {
       el("div", null, t("Une tâche planifiée de Claude, que tu crées toi-même, ouvre ta page Utilisation dans le navigateur intégré de Claude Desktop, sur un de tes PC, quelques fois par jour. Elle lit les valeurs en lecture seule, sans cliquer sur rien, et les écrit dans la base de cet artefact. Elle tourne en Haiku et ne fonctionne que si ce PC est allumé avec Claude Desktop ouvert.")),
       el("div", { class: "muted" }, t("Pour l'activer : copie le texte ci-dessous et colle-le dans une conversation Claude, sur le PC choisi. Pour l'arrêter, demande à Claude de supprimer la tâche « Relevé compte Claude ».")),
       el("div", null, el("button", { type: "button", onclick: copierTacheReleve }, t("Copier le texte de la tâche"))))));
-  const det = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Seuils des règles (avancé)")));
+  const det = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Seuils des règles (avancé)")), el("div", { class: "muted small", style: "margin-top:8px" }, t("Ces seuils décident seulement quand une alerte ou une recommandation s'affiche.")));
   const g = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
   for (const [k, l] of Object.entries(SEUILS_LIB)) g.append(champ(k, t(l), "number", null, t("Défaut : {v}", { v: DEFAUTS.seuils[k] }), R.seuils[k], "s-"));
   det.append(g); f.append(det);

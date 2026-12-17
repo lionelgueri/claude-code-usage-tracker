@@ -1,6 +1,6 @@
 {
   "name": "claude-code-usage-tracker",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Suivi de consommation Claude Code dans un artefact Claude : collecte locale, tableau de bord, recommandations.",
   "private": true,
   "type": "module",

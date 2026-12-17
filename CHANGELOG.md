@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1 — 2026-12-17
+- Réglages : une phrase en tête précise que les réglages du tableau de bord (affichage, collecte, seuils) ne changent rien à Claude ; seule la rubrique « Réglages de Claude Code » modifie Claude Code, et seulement sur clic. Les seuils avancés disent qu'ils ne décident que de l'affichage des alertes.
+
 ## 0.5.0 — 2026-12-17
 - Réglages de Claude Code : pour chaque PC, une liste des réglages qui réduisent la consommation (taille des conversations, rien pendant l'absence, pas de relance par une autre session, limite des sorties d'outils et de commandes, cache d'une heure si l'on consomme des crédits), expliqués simplement. Un bouton les applique sur le PC où l'on se trouve, avec une copie de sauvegarde et un bouton d'annulation. Version de Claude Code vérifiée, plugins actifs comptés.
 - Nouvelle recommandation « Changements de modèle » : chaque changement en cours de session fait tout recalculer ; le mode opusplan est signalé.

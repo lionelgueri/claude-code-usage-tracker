@@ -375,5 +375,7 @@
  "Ces gestes ne se mesurent pas : ils ne font pas d'alertes, mais ils réduisent la consommation.": "These habits can't be measured, so they raise no alerts, but they reduce usage.",
  "Pour une nouvelle tâche sans rapport, tape /clear et repars d'une conversation vide.": "For an unrelated new task, type /clear and start from an empty conversation.",
  "Claude Code résume la conversation dès qu'elle atteint 400 000 tokens, au lieu d'attendre près d'un million. Chaque réponse coûte alors moins cher.": "Claude Code summarizes the conversation once it reaches 400,000 tokens, instead of waiting until nearly a million. Each reply then costs less.",
- "Changements de modèle : nombre minimal": "Model switches: minimum count"
+ "Changements de modèle : nombre minimal": "Model switches: minimum count",
+ "Ces réglages ne concernent que ce tableau de bord : affichage, collecte et seuils d'alerte. Ils ne changent rien à Claude. Seule la rubrique « Réglages de Claude Code », plus bas, modifie Claude Code, et seulement quand tu cliques sur son bouton.": "These settings only affect this dashboard: display, collection and alert thresholds. They change nothing in Claude. Only the \"Claude Code settings\" section, further down, changes Claude Code, and only when you click its button.",
+ "Ces seuils décident seulement quand une alerte ou une recommandation s'affiche.": "These thresholds only decide when an alert or a recommendation shows."
 }
