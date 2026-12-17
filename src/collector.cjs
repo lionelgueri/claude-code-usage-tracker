@@ -8,7 +8,7 @@ const os = require('os');
 const readline = require('readline');
 const { execSync } = require('child_process');
 
-const VERSION = '0.2.0';
+const VERSION = '0.5.0';
 const CCUSAGE = process.env.SCC_CCUSAGE || 'ccusage@20.1.3';
 const SKIP_CCUSAGE = process.env.SCC_SKIP_CCUSAGE === '1';
 const HOME = os.homedir();
@@ -140,8 +140,30 @@ function fenetreDe(modele, maxCtx) {
   if (maxCtx > 200000) return 1000000;
   return /opus-5|sonnet-5|fable|mythos|\[1m\]/i.test(modele || '') ? 1000000 : 200000;
 }
+let versionCC = null;
+const famille = (m) => (/opus/i.test(m) ? 'opus' : /sonnet/i.test(m) ? 'sonnet' : /haiku/i.test(m) ? 'haiku' : /fable|mythos/i.test(m) ? 'fable' : 'autre');
+function plusRecente(a, b) {
+  if (!b) return true;
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+  return false;
+}
+// Réglages de Claude Code utiles au suivi : seulement ces clés, jamais le reste du fichier (qui peut contenir des secrets).
+function lireConfigClaude() {
+  let st = {};
+  try { st = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'settings.json'), 'utf8')); } catch { return null; }
+  const env = st.env || {};
+  const val = (v) => (v === undefined ? null : v);
+  return {
+    promptCacheTtl: val(st.promptCacheTtl), autoCompactWindow: val(st.autoCompactWindow), idleCompaction: val(st.idleCompaction),
+    crossSessionInbound: val(st.crossSessionInbound), MAX_MCP_OUTPUT_TOKENS: val(env.MAX_MCP_OUTPUT_TOKENS), BASH_MAX_OUTPUT_LENGTH: val(env.BASH_MAX_OUTPUT_LENGTH),
+    nbPlugins: Object.values(st.enabledPlugins || {}).filter(Boolean).length, modele: typeof st.model === 'string' ? st.model : null,
+  };
+}
+
 async function analyserSession(fichier) {
-  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, unitsPause30j: 0, pauses30j: 0, ctxDepart: 0, parModele: {}, dossier: null };
+  const s = { premiere: null, derniere: null, tours: 0, reponses: 0, contexteActuel: 0, maxCtx: 0, tendance: [], dernierModele: null, sommeSortie: 0, units30j: 0, unitsJour: 0, unitsSem: 0, unitsSemPrec: 0, cacheRead30j: 0, cacheCreate30j: 0, unitsReconstruction30j: 0, reconstructions30j: 0, unitsPause30j: 0, pauses30j: 0, ctxDepart: 0, parModele: {}, dossier: null, changementsModele30j: 0, unitsChangement30j: 0, paires: {} };
+  let modelePrec = null;
   let dernierMs = 0;
   const vus = new Set();
   let ctxTour = 0;
@@ -172,6 +194,7 @@ async function analyserSession(fichier) {
     s.contexteActuel = ctx; ctxTour = ctx;
     if (ctx > s.maxCtx) s.maxCtx = ctx;
     if (m.model && m.model !== '<synthetic>') s.dernierModele = m.model;
+    if (o.version && plusRecente(o.version, versionCC)) versionCC = o.version;
     const iso = t.toISOString();
     if (!s.premiere || iso < s.premiere) s.premiere = iso;
     if (!s.derniere || iso > s.derniere) s.derniere = iso;
@@ -185,6 +208,11 @@ async function analyserSession(fichier) {
         s.reconstructions30j++; s.unitsReconstruction30j += cc * W.cc;
         // Reconstruction après une pause de 5 minutes ou plus : le cache avait expiré.
         if (apresPause) { s.pauses30j++; s.unitsPause30j += cc * W.cc; }
+      }
+      // Changement de modèle dans la conversation principale : tout le contexte est recalculé.
+      if (!o.isSidechain && m.model && m.model !== '<synthetic>') {
+        if (modelePrec && m.model !== modelePrec) { s.changementsModele30j++; s.unitsChangement30j += cc * W.cc; const k = [famille(modelePrec), famille(m.model)].sort().join('+'); s.paires[k] = (s.paires[k] || 0) + 1; }
+        modelePrec = m.model;
       }
       const mod = m.model || 'inconnu';
       s.parModele[mod] = (s.parModele[mod] || 0) + unites;
@@ -226,6 +254,8 @@ async function collecteSessions(meta, couts) {
           sortieMoyenne: Math.round(s.sommeSortie / s.reponses), units30j: Math.round(s.units30j), unitsJour: Math.round(s.unitsJour), unitsSem: Math.round(s.unitsSem), unitsSemPrec: Math.round(s.unitsSemPrec),
           cacheRead30j: s.cacheRead30j, cacheCreate30j: s.cacheCreate30j, reconstructions30j: s.reconstructions30j,
           partReconstruction: Math.round((s.unitsReconstruction30j / total) * 100) / 100,
+          changementsModele30j: s.changementsModele30j, partChangement: Math.round((s.unitsChangement30j / total) * 100) / 100,
+          opusSonnet: (s.paires['opus+sonnet'] || 0) >= Math.max(2, s.changementsModele30j * 0.6),
           pauses30j: s.pauses30j, partPause: Math.round((s.unitsPause30j / total) * 100) / 100, ctxDepart: s.ctxDepart,
           partOpus: Math.round((opus / total) * 100) / 100,
           modeles: Object.fromEntries(Object.entries(s.parModele).map(([k, v]) => [k, Math.round(v / total * 100) / 100])),
@@ -253,6 +283,8 @@ async function collecteSessions(meta, couts) {
     out.nbSections = meta.nbSections;
     out.nbSessionsDesktop = Object.keys(meta.parCli).length;
     out.sessions = await collecteSessions(meta, cc.coutsSessions);
+    out.versionClaudeCode = versionCC;
+    out.configClaude = lireConfigClaude();
     if (!out.daily.length && !SKIP_CCUSAGE) out.ok = false;
   } catch (e) { out.ok = false; err('collecte', e); }
   process.stdout.write('@@SCC@@' + JSON.stringify(out) + '@@FIN@@');

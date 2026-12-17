@@ -44,6 +44,7 @@
   .sante { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
   .sante .card { display:flex; gap:12px; align-items:flex-start; }
   .dot { flex:0 0 14px; width:14px; height:14px; border-radius:50%; background:var(--gris); margin-top:4px; }
+  .dot.pt { display:inline-block; flex:none; width:10px; height:10px; margin:0 7px 0 0; vertical-align:0; }
   .dot.ok { background:var(--ok); } .dot.jaune { background:var(--jaune); } .dot.orange { background:var(--orange); } .dot.rouge { background:var(--rouge); } .dot.info, .dot.gris { background:var(--gris); }
   .dot.sm { flex-basis:10px; width:10px; height:10px; margin-top:5px; }
   .charts { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
@@ -138,7 +139,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.4.3";
+const VERSION_APP = "0.5.0";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -149,7 +150,7 @@ const DEFAUTS = {
     contexteAbsoluTokens: 400000,
     gonflementTours: 20, gonflementPartHausses: 0.85, gonflementCroissanceMin: 1.5,
     reconstructionPart: 0.2,
-    pausePart: 0.1, pauseMin: 3,
+    pausePart: 0.1, pauseMin: 3, changementModeleMin: 3,
     coutFixeTokens: 60000,
     opusPartCout: 0.8, sortieMoyenneCourte: 250,
     termineeInactiviteJ: 3, termineeContextePct: 0.4,
@@ -276,6 +277,7 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
     soldeUsd: rel.creditsSolde != null ? rel.creditsSolde * taux : null,
   } : null;
 
+  const surCredits = !!(compte && compte.creditsMoisUsd > 0);
   // --- Sessions et règles ---
   const toutes = [];
   for (const doc of sessions) for (const s of doc.sessions || []) toutes.push(Object.assign({ machine: doc.machine }, s));
@@ -300,7 +302,7 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
     if (lourd)
       ajouter("contexte-lourd", "orange", t("Contexte à {p} de la fenêtre : /compact maintenant", { p: pct(s.contextePct) }), s.contextePct, s.contexteActuel * (1 - S.compactionRatio) * W_CR * rpj);
     else if (s.contexteActuel >= S.contexteAbsoluTokens && inactifH <= S.contexteLourdActiviteH)
-      ajouter("contexte-absolu", "orange", t("{k} tokens renvoyés à chaque tour : /compact maintenant, et plafonne l'auto-compaction (autoCompactWindow : {seuil})", { k: ktok(s.contexteActuel), seuil: S.contexteAbsoluTokens }), s.contexteActuel, s.contexteActuel * (1 - S.compactionRatio) * W_CR * rpj);
+      ajouter("contexte-absolu", "orange", t("{k} tokens renvoyés à chaque réponse : fais /compact maintenant, ou /rewind pour abandonner une piste. Active aussi « Limiter la taille des conversations » dans Réglages", { k: ktok(s.contexteActuel) }), s.contexteActuel, s.contexteActuel * (1 - S.compactionRatio) * W_CR * rpj);
     const tend = (s.tendance || []).slice(-(S.gonflementTours + 1));
     if (tend.length >= S.gonflementTours && tend[0] > 0) {
       let hausses = 0; for (let i = 1; i < tend.length; i++) if (tend[i] > tend[i - 1]) hausses++;
@@ -310,7 +312,10 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
     }
     const pauses = s.pauses30j || 0, partPause = s.partPause || 0;
     if (pauses >= S.pauseMin && partPause >= S.pausePart)
-      ajouter("pause", "jaune", t("{n} reconstructions du cache après une pause ({p} du coût) : compacte avant de t'absenter ; sur crédits, règle promptCacheTtl à 1h", { n: pauses, p: pct(partPause) }), partPause, partPause * s.units30j / 30 * 0.6);
+      ajouter("pause", "jaune", t("{n} reprises après une pause ont fait tout recalculer ({p} du coût) : fais /compact avant de t'absenter", { n: pauses, p: pct(partPause) }) + (surCredits ? t(" ; tu consommes des crédits : active « Garder le cache une heure » dans Réglages") : ""), partPause, partPause * s.units30j / 30 * 0.6);
+    const chg = s.changementsModele30j || 0;
+    if (chg >= S.changementModeleMin)
+      ajouter("modele-change", "jaune", t("{n} changements de modèle : chaque changement fait tout recalculer. Choisis le modèle au début de la session et garde-le", { n: chg }) + (s.opusSonnet ? t(" (le mode opusplan change de modèle à chaque passage entre plan et exécution)") : ""), chg, (s.partChangement || 0) * s.units30j / 30);
     const recons = (s.reconstructions30j || 0) - pauses, partRecons = (s.partReconstruction || 0) - partPause;
     if (partRecons >= S.reconstructionPart && recons >= 3)
       ajouter("reconstruction", "jaune", t("Contexte reconstruit {n} fois ({p} du coût) : éviter les changements de modèle ou de MCP en cours de tâche, ou scinder", { n: recons, p: pct(partRecons) }), partRecons, partRecons * s.units30j / 30 * 0.5);
@@ -604,7 +609,7 @@ const SEUILS_LIB = {
   contexteAbsoluTokens: "Contexte lourd : seuil absolu (tokens)",
   gonflementTours: "Contexte qui gonfle : nombre de tours", gonflementPartHausses: "Contexte qui gonfle : part de hausses (0-1)", gonflementCroissanceMin: "Contexte qui gonfle : croissance minimale (×)",
   reconstructionPart: "Contexte reconstruit : part du coût (0-1)",
-  pausePart: "Pauses coûteuses : part du coût (0-1)", pauseMin: "Pauses coûteuses : nombre minimal",
+  pausePart: "Pauses coûteuses : part du coût (0-1)", pauseMin: "Pauses coûteuses : nombre minimal", changementModeleMin: "Changements de modèle : nombre minimal",
   coutFixeTokens: "Coût fixe : contexte de démarrage (tokens)",
   opusPartCout: "Modèle surdimensionné : part d'Opus (0-1)", sortieMoyenneCourte: "Modèle surdimensionné : sortie moyenne max (tokens)",
   termineeInactiviteJ: "Tâche terminée : inactivité (jours)", termineeContextePct: "Tâche terminée : part de la fenêtre (0-1)",
@@ -631,6 +636,9 @@ function rendreReglages() {
   const hotes = [...new Set([...etat.machines.map((m) => m.machine), ...(hote ? [hote] : [])])];
   if (!hotes.length) f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Les machines apparaissent après leur première collecte.")));
   for (const h of hotes) f.append(champ(h, t("Nom affiché pour {h}", { h }), "text", null, null, R.nomsMachines[h] || "", "nm-"));
+  f.append(el("h3", { style: "grid-column:1/-1" }, t("Réglages de Claude Code")));
+  f.append(el("div", { id: "reglages-cc", class: "small", style: "grid-column:1/-1;display:flex;flex-direction:column;gap:14px" }));
+  rendreReglagesCC();
   f.append(el("h3", { style: "grid-column:1/-1" }, t("Options : limites et crédits du compte")));
   f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Facultatif : le tableau de bord fonctionne sans. La limite de la semaine et les crédits ne sont fournis à aucun programme par une interface officielle ; ils ne figurent que sur la page Utilisation de ton compte Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
   const manuel = el("details", { id: "saisie-manuelle", style: "grid-column:1/-1" }, el("summary", null, t("Saisie manuelle")));
@@ -727,6 +735,7 @@ function rendreMethodo() {
     [t("Démarrage lourd"), t("Une session démarre au-delà de {k} tokens", { k: ktok(S.coutFixeTokens + 20000) }), t("/context au début de cette session pour voir ce qui pèse"), t("Jaune")],
     [t("Contexte qui gonfle"), t("Sur {n} tours, au moins {p} de hausses et ×{x}", { n: S.gonflementTours, p: P(S.gonflementPartHausses), x: S.gonflementCroissanceMin }), t("/clear puis nouvelle session avec une note de passation"), t("Jaune")],
     [t("Pauses coûteuses"), t("Au moins {n} reconstructions après une pause, plus de {p} du coût", { n: S.pauseMin, p: P(S.pausePart) }), t("Compacter avant une pause ; sur crédits, promptCacheTtl à 1h"), t("Jaune")],
+    [t("Changements de modèle"), t("Au moins {n} changements de modèle dans la conversation", { n: S.changementModeleMin }), t("Choisir le modèle au début et le garder ; éviter opusplan sur les longues sessions"), t("Jaune")],
     [t("Contexte reconstruit"), t("Autres reconstructions au-delà de {p} du coût de la session", { p: P(S.reconstructionPart) }), t("Éviter les changements de modèle ou de MCP en cours de tâche, scinder"), t("Jaune")],
     [t("Modèle surdimensionné"), t("Opus au-delà de {p}, réponses de moins de {n} tokens en moyenne", { p: P(S.opusPartCout), n: S.sortieMoyenneCourte }), t("Passer sur Sonnet (/model)"), t("Jaune")],
     [t("Tâche terminée"), t("Inactive depuis {n} jours, contexte d'au moins {p}", { n: S.termineeInactiviteJ, p: P(S.termineeContextePct) }), t("Archiver"), t("Info")],
@@ -736,7 +745,20 @@ function rendreMethodo() {
   ]);
   h("6. Santé de la collecte");
   p("Vert : collecte récente et réussie. Jaune : collecte partielle (avertissement). Orange : aucune collecte depuis plus de {h} h pendant la plage de collecte, souvent parce que l'application est fermée sur ce PC. Rouge : la dernière collecte a échoué.", { h: S.santeRetardH });
-  h("7. Limites connues");
+  h("7. Bonnes pratiques");
+  p("Ces gestes ne se mesurent pas : ils ne font pas d'alertes, mais ils réduisent la consommation.");
+  ul([
+    ["Choisis le modèle et le niveau d'effort au début de la session, et garde-les. Un changement en cours de route fait tout recalculer."],
+    ["Pour abandonner une piste, tape /rewind : la conversation revient en arrière sans rien recalculer."],
+    ["Avant une pause, tape /compact. Au retour, le résumé coûte bien plus cher."],
+    ["Pour une nouvelle tâche sans rapport, tape /clear et repars d'une conversation vide."],
+    ["/recap affiche un résumé de la session sans rien effacer."],
+    ["/usage montre ce qui consomme le plus. Si le bas de l'écran propose « f to fix », la touche f applique les corrections."],
+    ["Une fois par mois, tape /doctor puis /skill-doctor pour repérer les plugins, skills et outils inutiles."],
+    ["Pour les tâches simples confiées à un sous-agent, demande le modèle Haiku."],
+    ["Ne colle pas de longs journaux : demande à Claude de n'en garder que les lignes d'erreur."],
+  ]);
+  h("8. Limites connues");
   ul([
     ["La collecte n'a lieu que lorsque l'application est ouverte sur le PC. ccusage relit tout l'historique disponible à chaque fois : un PC resté fermé rattrape son retard à la collecte suivante."],
     ["Claude Code efface ses journaux après 30 jours par défaut (réglage cleanupPeriodDays). Les totaux journaliers déjà collectés sont conservés dans la base."],
@@ -802,7 +824,7 @@ async function collecter(manuel) {
       const fusion = Object.assign({}, ex, js);
       if (JSON.stringify(fusion) !== JSON.stringify(ex)) await ref.set({ machine: o.machine, annee: an, jours: fusion });
     }
-    await db.doc("machines/" + id).set({ machine: o.machine, platform: o.platform, collecteLe: o.collecteLe, statut: o.ok ? "succes" : "echec", erreur: o.ok ? null : avert, avertissements: o.ok ? avert : null, versionApp: VERSION_APP, ccusage: o.ccusage, nbSessions: o.sessions.length, nbSections: o.nbSections, nbDossiersProjets: o.nbDossiersProjets ?? null, vuLe: new Date().toISOString(), acces: "granted", etatCollecte: null });
+    await db.doc("machines/" + id).set({ machine: o.machine, platform: o.platform, collecteLe: o.collecteLe, statut: o.ok ? "succes" : "echec", erreur: o.ok ? null : avert, avertissements: o.ok ? avert : null, versionApp: VERSION_APP, ccusage: o.ccusage, nbSessions: o.sessions.length, nbSections: o.nbSections, nbDossiersProjets: o.nbDossiersProjets ?? null, vuLe: new Date().toISOString(), acces: "granted", etatCollecte: null, versionClaudeCode: o.versionClaudeCode ?? null, configClaude: o.configClaude ?? null });
     await chargerHistorique();
     if (!suiviDepuis) banniere(null);
     if (manuel) trayInit(true);
@@ -828,6 +850,92 @@ async function nettoyerTestLigneEtat() {
     const home = (await desktop.os.info()).homedir;
     await desktop.shell.trashItem(home + (home.includes("\\") ? "\\.claude\\suivi-conso" : "/.claude/suivi-conso")).catch(() => {});
   } catch { /* pas de réglages ou pas de test activé : rien à faire */ }
+}
+
+// ---------------- réglages recommandés de Claude Code ----------------
+// Lus par le collecteur dans ~/.claude/settings.json (ces clés seulement). Appliqués ici, sur ce PC, avec une copie de sauvegarde.
+const REGLAGES_CC = [
+  { cle: "autoCompactWindow", val: 400000, titre: "Limiter la taille des conversations",
+    texte: "Claude Code résume la conversation dès qu'elle atteint 400 000 tokens, au lieu d'attendre près d'un million. Chaque réponse coûte alors moins cher." },
+  { cle: "idleCompaction", val: false, min: "2.1.290", titre: "Ne rien consommer pendant ton absence",
+    texte: "Claude Code ne résume plus une conversation pendant que tu ne t'en sers pas." },
+  { cle: "crossSessionInbound", val: "hold", titre: "Ne pas relancer une conversation en pause",
+    texte: "Un message envoyé par une autre de tes sessions attend ton retour, au lieu de relancer la conversation et tout son contenu." },
+  { cle: "MAX_MCP_OUTPUT_TOKENS", env: true, val: "8000", titre: "Limiter les réponses des outils connectés",
+    texte: "Un outil connecté à Claude (un MCP, par exemple Power BI) ne peut pas renvoyer plus de 8 000 tokens d'un coup." },
+  { cle: "BASH_MAX_OUTPUT_LENGTH", env: true, val: "20000", titre: "Limiter le résultat des commandes",
+    texte: "Le résultat d'une commande lancée par Claude est coupé au-delà de 20 000 caractères." },
+  { cle: "promptCacheTtl", val: "1h", min: "2.1.242", credits: true, titre: "Garder le cache une heure",
+    texte: "Le cache, c'est le début de la conversation déjà traité, que Claude Code garde pour ne pas le refacturer. Quand tu paies en crédits, il expire après 5 minutes de pause et tout est refacturé. Ce réglage le garde une heure. Inutile si tu ne consommes pas de crédits." },
+];
+const versionOk = (v, min) => { if (!min) return true; if (!v) return null; const a = v.split(".").map(Number), b = min.split(".").map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return true; };
+function etatReglage(r, cfg, versionCC, surCredits) {
+  const v = cfg ? cfg[r.cle] : undefined;
+  if (v != null && String(v) === String(r.val)) return { ok: true, txt: t("Activé") };
+  if (versionOk(versionCC, r.min) === false) return { ok: null, txt: t("Demande Claude Code {m} ou plus (ce PC : {v})", { m: r.min, v: versionCC }) };
+  if (r.credits && !surCredits) return { ok: null, txt: t("Facultatif : tu ne consommes pas de crédits ce mois-ci") };
+  return { ok: false, a: true, txt: v != null ? t("Recommandé (valeur actuelle : {v})", { v: String(v) }) : t("Recommandé") };
+}
+let ccMsg = "";
+function rendreReglagesCC() {
+  const box = $("reglages-cc"); if (!box) return;
+  const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, maintenant: new Date() });
+  const surCredits = !!(C.kpi.compte && C.kpi.compte.creditsMoisUsd > 0);
+  const nomsPC = (m) => reglagesComplets(etat.reglages).nomsMachines[m] || m;
+  const blocs = [el("div", { class: "muted" }, t("Ces réglages réduisent la consommation sans changer ta façon de travailler. L'application lit le fichier de réglages de Claude Code sur chaque PC ; le bouton les applique sur le PC où tu te trouves, et garde une copie pour pouvoir annuler."))];
+  for (const m of etat.machines) {
+    const cfg = m.configClaude;
+    const ici = !!desktop?.fs && m.machine === hote;
+    const lignes = REGLAGES_CC.map((r) => ({ r, e: etatReglage(r, cfg, m.versionClaudeCode, surCredits) }));
+    const titre = el("div", null, el("strong", null, nomsPC(m.machine)), el("span", { class: "muted" }, " · " + (m.versionClaudeCode ? t("Claude Code {v}", { v: m.versionClaudeCode }) : t("version de Claude Code inconnue")) + (ici ? " · " + t("ce PC") : "")));
+    if (!cfg) { blocs.push(el("div", { class: "card" }, titre, el("div", { class: "muted" }, t("Pas encore lu : ce PC doit faire une collecte avec la version {v} de l'application.", { v: VERSION_APP })))); continue; }
+    const liste = el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:8px" }, ...lignes.map(({ r, e }) => el("div", null,
+      el("div", null, el("span", { class: "dot pt " + (e.ok ? "ok" : e.ok === false ? "orange" : "gris") }), el("strong", null, t(r.titre)), el("span", { class: "muted" }, " · " + e.txt)),
+      el("div", { class: "muted", style: "margin-left:18px" }, t(r.texte)))));
+    if (cfg.nbPlugins >= 5) liste.append(el("div", null, el("span", { class: "dot pt jaune" }), el("strong", null, t("{n} plugins activés", { n: cfg.nbPlugins })), el("div", { class: "muted", style: "margin-left:18px" }, t("Chaque plugin activé alourdit toutes tes conversations, même quand tu ne t'en sers pas. Dans Claude Code, tape /doctor puis /skill-doctor pour voir lesquels désactiver."))));
+    const aFaire = lignes.filter((x) => x.e.a);
+    const actions = ici ? el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px" },
+      aFaire.length ? el("button", { type: "button", class: "primary", onclick: () => appliquerReglagesCC(aFaire.map((x) => x.r)) }, t("Appliquer les {n} réglages recommandés", { n: aFaire.length })) : el("span", { class: "muted" }, t("Tout est réglé sur ce PC.")),
+      el("button", { type: "button", onclick: annulerReglagesCC }, t("Annuler la dernière modification")),
+      el("span", { class: "muted" }, ccMsg)) : null;
+    blocs.push(el("div", { class: "card" }, titre, liste, actions));
+  }
+  if (!etat.machines.length) blocs.push(el("div", { class: "muted" }, t("Les machines apparaissent après leur première collecte.")));
+  box.replaceChildren(...blocs);
+}
+const CC_SETTINGS = "~/.claude/settings.json", CC_SAUVEGARDE = "~/.claude/settings.avant-suivi-conso.json";
+async function relireConfigCC() {
+  // Même lecture que le collecteur, pour afficher le résultat tout de suite.
+  try {
+    const st = JSON.parse(await desktop.fs.readFile(CC_SETTINGS, "utf8")); const env = st.env || {}; const v = (x) => (x === undefined ? null : x);
+    const cfg = { promptCacheTtl: v(st.promptCacheTtl), autoCompactWindow: v(st.autoCompactWindow), idleCompaction: v(st.idleCompaction), crossSessionInbound: v(st.crossSessionInbound), MAX_MCP_OUTPUT_TOKENS: v(env.MAX_MCP_OUTPUT_TOKENS), BASH_MAX_OUTPUT_LENGTH: v(env.BASH_MAX_OUTPUT_LENGTH), nbPlugins: Object.values(st.enabledPlugins || {}).filter(Boolean).length, modele: typeof st.model === "string" ? st.model : null };
+    await majMachine({ configClaude: cfg });
+  } catch {}
+}
+async function appliquerReglagesCC(liste) {
+  if (!desktop?.fs) return;
+  try {
+    let brut = null; try { brut = await desktop.fs.readFile(CC_SETTINGS, "utf8"); } catch {}
+    const st = brut && brut.trim() ? JSON.parse(brut) : {};
+    await desktop.fs.writeFile(CC_SAUVEGARDE, brut ?? "", "utf8");
+    for (const r of liste) { if (r.env) { st.env = st.env || {}; st.env[r.cle] = r.val; } else st[r.cle] = r.val; }
+    await desktop.fs.writeFile(CC_SETTINGS, JSON.stringify(st, null, 2) + "\n", "utf8");
+    ccMsg = t("Appliqué. Les nouvelles sessions de Claude Code en tiennent compte.");
+    await relireConfigCC();
+  } catch (e) { ccMsg = t("Impossible de modifier les réglages : {e}", { e: e?.message || e }); }
+  rendreReglagesCC();
+}
+async function annulerReglagesCC() {
+  if (!desktop?.fs) return;
+  try {
+    if (!(await desktop.fs.exists(CC_SAUVEGARDE))) { ccMsg = t("Rien à annuler."); rendreReglagesCC(); return; }
+    const brut = await desktop.fs.readFile(CC_SAUVEGARDE, "utf8");
+    if (brut) await desktop.fs.writeFile(CC_SETTINGS, brut, "utf8"); else await desktop.shell.trashItem((await desktop.os.info()).homedir + ((await desktop.os.platform()) === "win32" ? "\\.claude\\settings.json" : "/.claude/settings.json")).catch(() => {});
+    await desktop.shell.trashItem((await desktop.os.info()).homedir + ((await desktop.os.platform()) === "win32" ? "\\.claude\\settings.avant-suivi-conso.json" : "/.claude/settings.avant-suivi-conso.json")).catch(() => {});
+    ccMsg = t("Réglages remis comme avant.");
+    await relireConfigCC();
+  } catch (e) { ccMsg = t("Annulation impossible : {e}", { e: e?.message || e }); }
+  rendreReglagesCC();
 }
 
 // ---------------- actualiser à distance ----------------

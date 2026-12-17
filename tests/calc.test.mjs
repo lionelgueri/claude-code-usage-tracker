@@ -113,3 +113,10 @@ test("compte : un relevé partiel n'efface pas les crédits du relevé précéde
   assert.equal(C.kpi.compte.quotaPct, 11);
   assert.ok(C.kpi.compte.creditsMoisUsd > 150, String(C.kpi.compte.creditsMoisUsd));
 });
+
+test("changements de modèle : recommandation nommée, avec la mention opusplan si Opus et Sonnet alternent", () => {
+  const C = scenario({ sessions: [{ machine: "PC-A", sessions: [session({ titre: "Alterne", changementsModele30j: 6, partChangement: 0.2, opusSonnet: true }), session({ titre: "Stable", changementsModele30j: 1 })] }] });
+  const r = C.sessionsT.find((s) => s.titre === "Alterne").recos.find((x) => x.regle === "modele-change");
+  assert.ok(r && r.message.includes("opusplan"), r && r.message);
+  assert.ok(!C.sessionsT.find((s) => s.titre === "Stable").recos.some((x) => x.regle === "modele-change"));
+});

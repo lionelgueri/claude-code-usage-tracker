@@ -22,6 +22,7 @@ Et il vit **dans Claude** : un artefact épinglé, consultable depuis le PC, le 
 - **Indicateurs** : aujourd'hui, semaine et projection, rythme par rapport aux 4 semaines précédentes, mois, bloc de 5 h, limite hebdomadaire, crédits, valeur tirée du forfait.
 - **Graphiques** : par semaine, par jour (60 jours), par mois et par modèle, toutes machines empilées.
 - **Recommandations chiffrées** par session, par section et globales, classées par dollars économisés par jour : contexte lourd, contexte qui gonfle, pauses coûteuses (cache expiré), coût fixe au démarrage (CLAUDE.md, skills, plugins, MCP), modèle surdimensionné, tâche terminée.
+- **Réglages de Claude Code** : sur chaque PC, la liste des réglages qui réduisent la consommation, expliqués simplement, avec un bouton pour les appliquer (copie de sauvegarde et annulation).
 - **Alertes** : session gouffre, semaine au-dessus du rythme, limite hebdomadaire, plafond de crédits, collecte en échec.
 - **Plusieurs PC** : installe l'application sur chaque machine, les données s'additionnent toutes seules.
 - **Sections de Claude Desktop** : les sessions sont regroupées comme dans ta barre latérale, à défaut par dossier.

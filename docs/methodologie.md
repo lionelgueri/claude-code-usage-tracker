@@ -36,6 +36,7 @@ Claude Code peut consommer très vite la limite d'un forfait : une seule session
 | Coût fixe élevé | Contexte médian de démarrage ≥ 60 k tokens | `/doctor` et `/skill-doctor`, désactiver les plugins et MCP inutiles, alléger CLAUDE.md | Orange |
 | Démarrage lourd | Une session démarre au-delà de 80 k tokens | `/context` au début de cette session pour voir ce qui pèse | Jaune |
 | Pauses coûteuses | ≥ 3 reconstructions après 5 min d'inactivité, ≥ 10 % du coût | Compacter avant une pause ; sur crédits, `promptCacheTtl` à `1h` | Jaune |
+| Changements de modèle | Au moins 3 changements de modèle dans la conversation | Choisir le modèle au début et le garder ; éviter opusplan sur les longues sessions | Jaune |
 | Contexte qui gonfle | Sur 20 tours, ≥ 85 % de hausses et ×1,5 | `/clear` puis nouvelle session avec une note de passation | Jaune |
 | Contexte reconstruit | Autres reconstructions ≥ 20 % du coût (au moins 3) | Éviter les changements de modèle ou de MCP en cours de tâche, scinder | Jaune |
 | Modèle surdimensionné | Opus ≥ 80 %, réponses < 250 tokens en moyenne | Passer sur Sonnet (`/model`) | Jaune |

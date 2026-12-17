@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-17
+- Réglages de Claude Code : pour chaque PC, une liste des réglages qui réduisent la consommation (taille des conversations, rien pendant l'absence, pas de relance par une autre session, limite des sorties d'outils et de commandes, cache d'une heure si l'on consomme des crédits), expliqués simplement. Un bouton les applique sur le PC où l'on se trouve, avec une copie de sauvegarde et un bouton d'annulation. Version de Claude Code vérifiée, plugins actifs comptés.
+- Nouvelle recommandation « Changements de modèle » : chaque changement en cours de session fait tout recalculer ; le mode opusplan est signalé.
+- Messages des recommandations simplifiés (pauses, contexte lourd), avec la commande à taper.
+- Méthodologie : nouvelle section « Bonnes pratiques ».
+- Le collecteur lit la version de Claude Code dans les journaux et, dans `~/.claude/settings.json`, uniquement les clés de la liste (jamais le reste du fichier).
+
 ## 0.4.3 — 2026-12-17
 - Santé de la collecte : le retard se compte en heures de collecte (7 h à 22 h par défaut). Un PC qui n'a plus collecté depuis la veille reste orange la nuit et au petit matin, au lieu de repasser au vert hors des heures de collecte.
 - Compte : chaque valeur (limite, crédits, plafond) vient du relevé le plus récent qui la contient ; un relevé partiel n'efface plus les crédits.

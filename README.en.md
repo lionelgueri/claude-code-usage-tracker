@@ -22,6 +22,7 @@ And it lives **inside Claude**: a pinned artifact you can open from your PC, the
 - **Key figures**: today, week and projection, pace versus the previous 4 weeks, month, 5-hour block, weekly limit, credits, value drawn from your plan.
 - **Charts**: by week, by day (60 days), by month and model, stacked across machines.
 - **Costed recommendations** per session, per section and overall, ranked by dollars saved per day: heavy context, growing context, costly pauses (expired cache), fixed startup cost (CLAUDE.md, skills, plugins, MCP), oversized model, finished task.
+- **Claude Code settings**: on each PC, the settings that reduce usage, explained in plain words, with a button to apply them (backup copy and undo).
 - **Alerts**: runaway session, week above pace, weekly limit, credit cap, failed collection.
 - **Several PCs**: install the app on each machine, the data adds up on its own.
 - **Claude Desktop sections**: sessions are grouped as in your sidebar, otherwise by folder.
