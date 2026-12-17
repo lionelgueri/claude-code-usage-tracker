@@ -34,6 +34,18 @@ Et il vit **dans Claude** : un artefact épinglé, consultable depuis le PC, le 
 |---|---|
 | ![Tableau de bord](docs/screenshot-dashboard.png) | ![Graphiques](docs/screenshot-charts.png) |
 
+**Alertes** : chacune nomme les sessions en cause.
+
+![Alertes](docs/screenshot-actions.png)
+
+**Sessions et recommandations** : quoi faire, session par session.
+
+![Sessions et recommandations](docs/screenshot-sessions.png)
+
+**Réglages de Claude Code** : cases à cocher, valeurs modifiables, aperçu de ce qui sera écrit. Modifiables depuis n'importe où, appliqués par l'application du PC.
+
+![Réglages de Claude Code](docs/screenshot-settings.png)
+
 *Captures sur données fictives.*
 
 ## Installation (5 minutes)

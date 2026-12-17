@@ -34,6 +34,18 @@ And it lives **inside Claude**: a pinned artifact you can open from your PC, the
 |---|---|
 | ![Dashboard](docs/screenshot-dashboard-en.png) | ![Charts](docs/screenshot-charts-en.png) |
 
+**Alerts**: each one names the sessions involved.
+
+![Alerts](docs/screenshot-actions-en.png)
+
+**Sessions and recommendations**: what to do, session by session.
+
+![Sessions and recommendations](docs/screenshot-sessions-en.png)
+
+**Claude Code settings**: checkboxes, editable values, a preview of what will be written. Editable from anywhere, applied by the PC's app.
+
+![Claude Code settings](docs/screenshot-settings-en.png)
+
 *Screenshots with fictitious data.*
 
 ## Install (5 minutes)

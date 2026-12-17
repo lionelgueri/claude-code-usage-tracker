@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-17
+- Réglages de Claude Code modifiables depuis n'importe quelle vue (Claude, navigateur, téléphone) : « Envoyer à <PC> » dépose une demande dans la base (`demandes/reglages_<PC>`), l'application ouverte sur ce PC l'applique en quelques secondes avec sa copie de sauvegarde, et le résultat s'affiche (appliqué, en attente, échec). L'application n'accepte que les réglages de la liste, avec des valeurs contrôlées. L'annulation fonctionne de la même façon.
+- Valeurs actuelles lisibles (activé, désactivé, en attente, 1 heure) et cases bien alignées dans le formulaire.
+- README : captures des alertes, du tableau des sessions et des réglages de Claude Code (données fictives).
+- Réglages : une aide repliée explique le rôle de l'application installée et comment l'épingler, la mettre sur le bureau ou la lancer au démarrage de Windows.
+
 ## 0.5.4 — 2026-12-17
 - Bouton « – » retiré : sous Windows, il faisait la même chose que le bouton Réduire de la fenêtre.
 - Réglages de Claude Code : hors de l'application installée (Claude, navigateur, téléphone), un encadré explique que la modification se fait dans l'application du PC, avec un bouton pour l'ouvrir. Dans l'application, le PC courant est reconnu même avant sa première collecte de la nouvelle version.
