@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-17
+- Santé de la collecte : le retard se compte en heures de collecte (7 h à 22 h par défaut). Un PC qui n'a plus collecté depuis la veille reste orange la nuit et au petit matin, au lieu de repasser au vert hors des heures de collecte.
+- Compte : chaque valeur (limite, crédits, plafond) vient du relevé le plus récent qui la contient ; un relevé partiel n'efface plus les crédits.
+- Réglages : « Enregistrer » ne crée un relevé manuel que si la saisie manuelle est ouverte.
+
 ## 0.4.2 — 2026-12-16
 - Limite hebdomadaire et crédits deviennent facultatifs : sans relevé, les cartes affichent « Non suivi » et un lien vers la page Utilisation, sans réclamer de saisie.
 - Réglages, rubrique « Options » : saisie manuelle repliée, et relevé automatique (avancé) expliqué, avec le texte de la tâche planifiée à copier. Rien n'est créé sans que l'utilisateur le décide.

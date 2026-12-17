@@ -97,3 +97,19 @@ test("chaque texte passé à t() a sa traduction anglaise", async () => {
   const manquants = [...page.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse('"' + m[1] + '"')).filter((k) => !(k in en));
   assert.deepEqual([...new Set(manquants)], []);
 });
+
+test("santé : un PC sans collecte depuis la veille reste orange la nuit et au petit matin", () => {
+  const matin = new Date("2026-12-17T06:50:00");
+  const C = scenario({ maintenant: matin, machines: [{ machine: "PC-A", collecteLe: "2026-12-16T16:51:00", statut: "succes" }, { machine: "PC-B", collecteLe: "2026-12-16T21:50:00", statut: "succes" }] });
+  assert.equal(C.sante.find((x) => x.machine === "PC-A").niveau, "orange");
+  assert.equal(C.sante.find((x) => x.machine === "PC-B").niveau, "ok", "la dernière collecte de la veille au soir est normale");
+});
+
+test("compte : un relevé partiel n'efface pas les crédits du relevé précédent", () => {
+  const C = scenario({ releves: [
+    { releveLe: "2026-12-16T10:00:00Z", quotaSemainePct: 10, depenseMois: 147.67, limiteMois: 200, devise: "EUR" },
+    { releveLe: "2026-12-16T15:00:00Z", quotaSemainePct: 11, depenseMois: null, limiteMois: null, devise: null },
+  ] });
+  assert.equal(C.kpi.compte.quotaPct, 11);
+  assert.ok(C.kpi.compte.creditsMoisUsd > 150, String(C.kpi.compte.creditsMoisUsd));
+});

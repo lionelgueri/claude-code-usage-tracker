@@ -397,7 +397,7 @@ async function collecteSessions(meta, couts) {
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.4.2";
+const VERSION_APP = "0.4.3";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -518,9 +518,16 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
   for (const c of conso) { const b = c.blocActif; if (b && (!b.fin || new Date(b.fin) > now)) { blocActif = true; blocCoutHeure += +b.coutHeure || 0; blocProjection += +b.projection || 0; } }
 
   // --- Compte (dernier relevé) ---
-  const rel = [...(releves || [])].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)))[0] || null;
+  // Chaque valeur vient du relevé le plus récent qui la contient : un relevé partiel (crédits illisibles ce jour-là) n'efface pas les autres.
+  const tries = [...(releves || [])].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)));
+  const dernier = (k, filtre = () => true) => tries.find((r) => r[k] != null && filtre(r)) || null;
+  const rQuota = dernier("quotaSemainePct"), rDep = dernier("depenseMois", (r) => String(r.releveLe).slice(0, 7) === today.slice(0, 7));
+  const rel = tries.length ? Object.assign({}, tries[0], {
+    releveLe: (rQuota || tries[0]).releveLe, quotaSemainePct: rQuota?.quotaSemainePct ?? null, quotaResetLe: rQuota?.quotaResetLe ?? null, source: (rQuota || tries[0]).source,
+    depenseMois: rDep?.depenseMois ?? null, devise: rDep?.devise ?? dernier("devise")?.devise ?? null,
+    limiteMois: dernier("limiteMois")?.limiteMois ?? null, creditsSolde: dernier("creditsSolde")?.creditsSolde ?? null }) : null;
   const taux = rel && rel.devise && rel.devise !== "USD" && R.prixLocal ? R.prixUsd / R.prixLocal : 1;
-  const memeMois = rel && String(rel.releveLe).slice(0, 7) === today.slice(0, 7);
+  const memeMois = !!rDep;
   const compte = rel ? {
     releveLe: rel.releveLe, quotaPct: rel.quotaSemainePct, resetLe: rel.quotaResetLe,
     creditsMoisUsd: memeMois && rel.depenseMois != null ? rel.depenseMois * taux : null,
@@ -616,12 +623,21 @@ function calculer({ machines, conso, sessions, historique, reglages, releves, ma
 
   // --- Santé de la collecte ---
   const h = now.getHours();
+  // Heures de collecte (entre heureDebut et heureFin) écoulées depuis la dernière collecte :
+  // la nuit ne compte pas, mais un retard pris la veille reste visible au matin.
+  const heuresDeCollecte = (depuis) => {
+    let n = 0; const d = new Date(depuis); if (isNaN(d)) return Infinity;
+    for (let x = new Date(Math.max(d.getTime(), now.getTime() - 31 * 86400000)); x < now; x = new Date(x.getTime() + 3600000)) {
+      const hh = x.getHours(); if (hh >= R.heureDebut && hh < R.heureFin) n += Math.min(1, (now - x) / 3600000);
+    }
+    return n;
+  };
   const sante = machines.map((m) => {
     const age = (now - new Date(m.collecteLe)) / 3600000;
     let niveau = "ok", texte = t("Collecte réussie");
     if (m.statut === "echec") { niveau = "rouge"; texte = t("Dernière collecte en échec : {e}", { e: m.erreur || t("erreur inconnue") }); }
     else if (m.acces === "prompt" || m.acces === "denied") { niveau = "orange"; texte = t("Accès complet à réautoriser dans l'application de ce PC"); }
-    else if (age > S.santeRetardH && h >= R.heureDebut && h < R.heureFin) { niveau = "orange"; texte = age < 48 ? t("Aucune collecte depuis {n} h : application fermée sur ce PC ?", { n: Math.round(age) }) : t("Aucune collecte depuis {n} jours : application fermée sur ce PC ?", { n: Math.round(age / 24) }); }
+    else if (heuresDeCollecte(m.collecteLe) > S.santeRetardH) { niveau = "orange"; texte = age < 48 ? t("Aucune collecte depuis {n} h : application fermée sur ce PC ?", { n: Math.round(age) }) : t("Aucune collecte depuis {n} jours : application fermée sur ce PC ?", { n: Math.round(age / 24) }); }
     else if (m.avertissements) { niveau = "jaune"; texte = m.avertissements; }
     return { machine: m.machine, nom: nomAff(m.machine), niveau, texte, collecteLe: m.collecteLe, vuLe: m.vuLe || null, versionApp: m.versionApp, nbSessions: m.nbSessions, nbSections: m.nbSections, platform: m.platform };
   });
@@ -876,7 +892,7 @@ function rendreReglages() {
   for (const h of hotes) f.append(champ(h, t("Nom affiché pour {h}", { h }), "text", null, null, R.nomsMachines[h] || "", "nm-"));
   f.append(el("h3", { style: "grid-column:1/-1" }, t("Options : limites et crédits du compte")));
   f.append(el("div", { class: "muted small", style: "grid-column:1/-1" }, t("Facultatif : le tableau de bord fonctionne sans. La limite de la semaine et les crédits ne sont fournis à aucun programme par une interface officielle ; ils ne figurent que sur la page Utilisation de ton compte Claude.") + " " + t("Dernier relevé : {r}.", { r: rel.releveLe ? quand(rel.releveLe) + " (" + (rel.source || t("manuel")) + ")" : t("aucun") })));
-  const manuel = el("details", { style: "grid-column:1/-1" }, el("summary", null, t("Saisie manuelle")));
+  const manuel = el("details", { id: "saisie-manuelle", style: "grid-column:1/-1" }, el("summary", null, t("Saisie manuelle")));
   const gm = el("div", { class: "reg", style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px;margin-top:10px" });
   for (const [k, l, ty, o, a] of CHAMPS_COMPTE) gm.append(champ(k, t(l), ty, o, a ? t(a) : null, rel[k], "c-"));
   manuel.append(el("div", { class: "muted small", style: "margin-top:8px" }, t("Recopie les valeurs de ta page Utilisation, puis clique sur Enregistrer.")), gm);
@@ -909,7 +925,7 @@ $("btn-save").addEventListener("click", async () => {
     const rel = [...etat.releves].sort((a, b) => String(b.releveLe).localeCompare(String(a.releveLe)))[0] || {};
     const c = { quotaSemainePct: v("c-quotaSemainePct"), quotaResetLe: v("c-quotaResetLe"), depenseMois: v("c-depenseMois"), creditsSolde: v("c-creditsSolde"), devise: v("c-devise") };
     const change = Object.entries(c).some(([k, x]) => (x ?? null) !== (k === "quotaResetLe" ? (rel[k] ? String(rel[k]).slice(0, 16) : null) : (rel[k] ?? null)));
-    if (change && Object.values(c).some((x) => x != null && x !== "USD")) {
+    if ($("saisie-manuelle")?.open && change && Object.values(c).some((x) => x != null && x !== "USD")) {
       const ts = new Date().toISOString();
       await db.doc("releves/" + ts.slice(0, 16).replace(/:/g, "-") + "Z").set(Object.assign({ releveLe: ts, source: "saisie manuelle", limiteMois: nouv.plafondCreditsUsd }, c, { quotaResetLe: c.quotaResetLe ? new Date(c.quotaResetLe).toISOString() : null }));
     }
