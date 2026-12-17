@@ -139,7 +139,7 @@
 <script type="module">
 // ======================================================================
 // @@CALC-START
-const VERSION_APP = "0.5.2";
+const VERSION_APP = "0.5.3";
 const DEFAUTS = {
   langue: "auto",
   forfait: "Max 20x", prixUsd: 200, prixLocal: null, deviseLocale: "EUR", plafondCreditsUsd: null,
@@ -856,16 +856,16 @@ async function nettoyerTestLigneEtat() {
 // ---------------- réglages recommandés de Claude Code ----------------
 // Lus par le collecteur dans ~/.claude/settings.json (ces clés seulement). Appliqués ici, sur ce PC, avec une copie de sauvegarde.
 const REGLAGES_CC = [
-  { cle: "autoCompactWindow", val: 400000, titre: "Limiter la taille des conversations",
-    texte: "Claude Code résume la conversation dès qu'elle atteint 400 000 tokens, au lieu d'attendre près d'un million. Chaque réponse coûte alors moins cher." },
+  { cle: "autoCompactWindow", val: 400000, type: "nombre", unite: "tokens", defaut: "près d'un million", titre: "Limiter la taille des conversations",
+    texte: "Claude Code résume la conversation dès qu'elle atteint cette taille. Chaque réponse coûte alors moins cher. Recommandé : 400 000." },
   { cle: "idleCompaction", val: false, min: "2.1.290", titre: "Ne rien consommer pendant ton absence",
     texte: "Claude Code ne résume plus une conversation pendant que tu ne t'en sers pas." },
   { cle: "crossSessionInbound", val: "hold", titre: "Ne pas relancer une conversation en pause",
     texte: "Un message envoyé par une autre de tes sessions attend ton retour, au lieu de relancer la conversation et tout son contenu." },
-  { cle: "MAX_MCP_OUTPUT_TOKENS", env: true, val: "8000", titre: "Limiter les réponses des outils connectés",
-    texte: "Un outil connecté à Claude (un MCP, par exemple Power BI) ne peut pas renvoyer plus de 8 000 tokens d'un coup." },
-  { cle: "BASH_MAX_OUTPUT_LENGTH", env: true, val: "20000", titre: "Limiter le résultat des commandes",
-    texte: "Le résultat d'une commande lancée par Claude est coupé au-delà de 20 000 caractères." },
+  { cle: "MAX_MCP_OUTPUT_TOKENS", env: true, val: "8000", type: "nombre", unite: "tokens", titre: "Limiter les réponses des outils connectés",
+    texte: "Taille maximale de ce qu'un outil connecté à Claude (un MCP, par exemple Power BI) peut renvoyer d'un coup. Recommandé : 8 000." },
+  { cle: "BASH_MAX_OUTPUT_LENGTH", env: true, val: "20000", type: "nombre", unite: "caractères", titre: "Limiter le résultat des commandes",
+    texte: "Le résultat d'une commande lancée par Claude est coupé au-delà de cette longueur. Recommandé : 20 000." },
   { cle: "promptCacheTtl", val: "1h", min: "2.1.242", credits: true, titre: "Garder le cache une heure",
     texte: "Le cache, c'est le début de la conversation déjà traité, que Claude Code garde pour ne pas le refacturer. Quand tu paies en crédits, il expire après 5 minutes de pause et tout est refacturé. Ce réglage le garde une heure. Inutile si tu ne consommes pas de crédits." },
 ];
@@ -883,26 +883,82 @@ function rendreReglagesCC() {
   const C = calculer({ machines: etat.machines, conso: etat.conso, sessions: etat.sessions, historique: etat.historique, reglages: etat.reglages, releves: etat.releves, maintenant: new Date() });
   const surCredits = !!(C.kpi.compte && C.kpi.compte.creditsMoisUsd > 0);
   const nomsPC = (m) => reglagesComplets(etat.reglages).nomsMachines[m] || m;
-  const blocs = [el("div", { class: "muted" }, t("Ces réglages réduisent la consommation sans changer ta façon de travailler. L'application lit le fichier de réglages de Claude Code sur chaque PC ; le bouton les applique sur le PC où tu te trouves, et garde une copie pour pouvoir annuler."))];
+  const blocs = [el("div", { class: "muted" }, t("Ces réglages réduisent la consommation sans changer ta façon de travailler. Sur le PC où tu te trouves, coche ceux que tu veux, ajuste les valeurs si besoin, vérifie l'aperçu, puis enregistre. Une copie est gardée pour pouvoir annuler."))];
   for (const m of etat.machines) {
     const cfg = m.configClaude;
     const ici = !!desktop?.fs && m.machine === hote;
-    const lignes = REGLAGES_CC.map((r) => ({ r, e: etatReglage(r, cfg, m.versionClaudeCode, surCredits) }));
     const titre = el("div", null, el("strong", null, nomsPC(m.machine)), el("span", { class: "muted" }, " · " + (m.versionClaudeCode ? t("Claude Code {v}", { v: m.versionClaudeCode }) : t("version de Claude Code inconnue")) + (ici ? " · " + t("ce PC") : "")));
     if (!cfg) { blocs.push(el("div", { class: "card" }, titre, el("div", { class: "muted" }, t("Pas encore lu : ce PC doit faire une collecte avec la version {v} de l'application.", { v: VERSION_APP })))); continue; }
-    const liste = el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-top:8px" }, ...lignes.map(({ r, e }) => el("div", null,
-      el("div", null, el("span", { class: "dot pt " + (e.ok ? "ok" : e.ok === false ? "orange" : "gris") }), el("strong", null, t(r.titre)), el("span", { class: "muted" }, " · " + e.txt)),
-      el("div", { class: "muted", style: "margin-left:18px" }, t(r.texte)))));
-    if (cfg.nbPlugins >= 5) liste.append(el("div", null, el("span", { class: "dot pt jaune" }), el("strong", null, t("{n} plugins activés", { n: cfg.nbPlugins })), el("div", { class: "muted", style: "margin-left:18px" }, t("Chaque plugin activé alourdit toutes tes conversations, même quand tu ne t'en sers pas. Dans Claude Code, tape /doctor puis /skill-doctor pour voir lesquels désactiver."))));
-    const aFaire = lignes.filter((x) => x.e.a);
-    const actions = ici ? el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px" },
-      aFaire.length ? el("button", { type: "button", class: "primary", onclick: () => appliquerReglagesCC(aFaire.map((x) => x.r)) }, t("Appliquer les {n} réglages recommandés", { n: aFaire.length })) : el("span", { class: "muted" }, t("Tout est réglé sur ce PC.")),
-      el("button", { type: "button", onclick: annulerReglagesCC }, t("Annuler la dernière modification")),
-      el("span", { class: "muted" }, ccMsg)) : null;
-    blocs.push(el("div", { class: "card" }, titre, liste, actions));
+    const carte = el("div", { class: "card" }, titre);
+    const liste = el("div", { style: "display:flex;flex-direction:column;gap:12px;margin-top:10px" });
+    const lignes = [];
+    for (const r of REGLAGES_CC) {
+      const e = etatReglage(r, cfg, m.versionClaudeCode, surCredits);
+      const actuel = cfg[r.cle];
+      const actuelTxt = actuel != null ? t("Actuellement : {v}", { v: r.type === "nombre" ? num(Number(actuel), 0) : String(actuel) }) : t("Actuellement : non défini, Claude Code décide") + (r.defaut ? " (" + t(r.defaut) + ")" : "");
+      if (!ici) {
+        liste.append(el("div", null,
+          el("div", null, el("span", { class: "dot pt " + (e.ok ? "ok" : e.ok === false ? "orange" : "gris") }), el("strong", null, t(r.titre)), el("span", { class: "muted" }, " · " + e.txt)),
+          el("div", { class: "muted", style: "margin-left:17px" }, t(r.texte) + " " + actuelTxt)));
+        continue;
+      }
+      const bloque = versionOk(m.versionClaudeCode, r.min) === false;
+      const coche = el("input", { type: "checkbox", disabled: bloque ? "" : null });
+      coche.checked = !bloque && (e.ok || e.a);
+      const champ = r.type === "nombre" ? el("input", { type: "number", min: "1", step: "1", value: String(actuel ?? r.val), style: "width:120px" }) : null;
+      const ligne = { r, coche, champ, actuel };
+      lignes.push(ligne);
+      liste.append(el("label", { style: "display:flex;gap:10px;align-items:flex-start;cursor:pointer" }, coche,
+        el("div", { style: "flex:1" },
+          el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, el("strong", null, t(r.titre)), champ, champ ? el("span", { class: "muted" }, t(r.unite)) : null, el("span", { class: "muted" }, "· " + e.txt)),
+          el("div", { class: "muted" }, t(r.texte)),
+          el("div", { class: "muted" }, actuelTxt))));
+    }
+    if (cfg.nbPlugins >= 5) liste.append(el("div", null, el("span", { class: "dot pt jaune" }), el("strong", null, t("{n} plugins activés", { n: cfg.nbPlugins })), el("div", { class: "muted", style: "margin-left:17px" }, t("Chaque plugin activé alourdit toutes tes conversations, même quand tu ne t'en sers pas. Dans Claude Code, tape /doctor puis /skill-doctor pour voir lesquels désactiver."))));
+    carte.append(liste);
+    if (ici) {
+      const apercu = el("div", { class: "card", style: "margin-top:12px;background:var(--fond-doux, rgba(37,99,235,.06))" });
+      const bouton = el("button", { type: "button", class: "primary" });
+      const maj = () => {
+        const plan = planCC(lignes);
+        const n = plan.set.length + plan.del.length;
+        const ecrit = plan.set.map((x) => el("div", null, el("code", null, x.env ? `"env": { "${x.r.cle}": "${x.val}" }` : `"${x.r.cle}": ${JSON.stringify(x.val)}`)));
+        const retire = plan.del.map((x) => el("div", null, el("code", null, (x.r.env ? `env.${x.r.cle}` : x.r.cle) + " → " + t("retiré"))));
+        apercu.replaceChildren(n
+          ? el("div", null, el("strong", null, t("{n} changement(s) dans {f}", { n, f: cheminCC || "~/.claude/settings.json" })), el("div", { style: "margin:6px 0;display:flex;flex-direction:column;gap:2px" }, ...ecrit, ...retire),
+              el("div", { class: "muted" }, t("Le reste du fichier n'est pas modifié. Une copie est gardée pour annuler.")),
+              el("div", { class: "muted" }, t("Effet : les sessions de Claude Code ouvertes après l'enregistrement. Celles déjà ouvertes gardent l'ancien réglage.")))
+          : el("div", { class: "muted" }, t("Aucun changement : les réglages cochés sont déjà en place.")));
+        bouton.textContent = t("Enregistrer ces {n} changement(s)", { n });
+        bouton.disabled = !n || plan.erreur;
+        if (plan.erreur) apercu.prepend(el("div", { style: "color:var(--rouge)" }, plan.erreur));
+        bouton.onclick = () => appliquerPlanCC(plan);
+      };
+      for (const l of lignes) { l.coche.addEventListener("change", maj); l.champ?.addEventListener("input", maj); }
+      maj();
+      carte.append(apercu, el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px" }, bouton,
+        el("button", { type: "button", onclick: annulerReglagesCC }, t("Annuler la dernière modification")), el("span", { class: "muted" }, ccMsg)));
+    }
+    blocs.push(carte);
   }
   if (!etat.machines.length) blocs.push(el("div", { class: "muted" }, t("Les machines apparaissent après leur première collecte.")));
   box.replaceChildren(...blocs);
+}
+let cheminCC = null;
+function planCC(lignes) {
+  const plan = { set: [], del: [], erreur: null };
+  for (const { r, coche, champ, actuel } of lignes) {
+    if (coche.checked) {
+      let val = r.val;
+      if (champ) {
+        const n = Math.round(Number(champ.value));
+        if (!Number.isFinite(n) || n <= 0) { plan.erreur = t("Valeur invalide pour « {r} » : un nombre entier positif est attendu.", { r: t(r.titre) }); continue; }
+        val = r.env ? String(n) : n;
+      }
+      if (actuel == null || String(actuel) !== String(val)) plan.set.push({ r, env: !!r.env, val });
+    } else if (actuel != null) plan.del.push({ r });
+  }
+  return plan;
 }
 const CC_SETTINGS = "~/.claude/settings.json", CC_SAUVEGARDE = "~/.claude/settings.avant-suivi-conso.json";
 async function relireConfigCC() {
@@ -913,15 +969,16 @@ async function relireConfigCC() {
     await majMachine({ configClaude: cfg });
   } catch {}
 }
-async function appliquerReglagesCC(liste) {
-  if (!desktop?.fs) return;
+async function appliquerPlanCC(plan) {
+  if (!desktop?.fs || plan.erreur || !(plan.set.length + plan.del.length)) return;
   try {
     let brut = null; try { brut = await desktop.fs.readFile(CC_SETTINGS, "utf8"); } catch {}
     const st = brut && brut.trim() ? JSON.parse(brut) : {};
     await desktop.fs.writeFile(CC_SAUVEGARDE, brut ?? "", "utf8");
-    for (const r of liste) { if (r.env) { st.env = st.env || {}; st.env[r.cle] = r.val; } else st[r.cle] = r.val; }
+    for (const x of plan.set) { if (x.env) { st.env = st.env || {}; st.env[x.r.cle] = x.val; } else st[x.r.cle] = x.val; }
+    for (const x of plan.del) { if (x.r.env) { if (st.env) { delete st.env[x.r.cle]; if (!Object.keys(st.env).length) delete st.env; } } else delete st[x.r.cle]; }
     await desktop.fs.writeFile(CC_SETTINGS, JSON.stringify(st, null, 2) + "\n", "utf8");
-    ccMsg = t("Appliqué. Les nouvelles sessions de Claude Code en tiennent compte.");
+    ccMsg = t("Enregistré. Les prochaines sessions de Claude Code en tiennent compte.");
     await relireConfigCC();
   } catch (e) { ccMsg = t("Impossible de modifier les réglages : {e}", { e: e?.message || e }); }
   rendreReglagesCC();
@@ -1128,7 +1185,7 @@ if (desktop?.fs) {
   desktop.app.dock.setIcon(icone(false)).catch(() => {});
   majBoutons();
   const p = await accesComplet(false);
-  if (p === "granted") { nettoyerTestLigneEtat(); hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
+  if (p === "granted") { nettoyerTestLigneEtat(); desktop.os.info().then((i) => { cheminCC = i.homedir + (i.platform === "win32" ? "\\.claude\\settings.json" : "/.claude/settings.json"); }).catch(() => {}); hote = (await desktop.os.info().catch(() => null))?.hostname || null; if (hote) try { localStorage.setItem("scc-hote", hote); } catch {} setTimeout(() => collecter(false), 3000); trayInit(false); setTimeout(verifierMaj, 20000); }
   else {
     let avant = null; try { avant = localStorage.getItem("scc-version"); } catch {}
     banniere(avant && avant !== VERSION_APP

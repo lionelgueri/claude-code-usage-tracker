@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.3 — 2026-12-17
+- Réglages de Claude Code, sur le PC où l'on se trouve : une case à cocher par réglage, les valeurs chiffrées modifiables (préremplies avec la recommandation ou la valeur actuelle), la valeur actuelle affichée, et un aperçu de ce qui sera écrit ou retiré dans `settings.json`, avec le chemin du fichier et le moment où cela prend effet. Décocher un réglage déjà en place le retire.
+
 ## 0.5.2 — 2026-12-17
 - Bouton « – » dans l'application installée : la fenêtre se réduit près de l'horloge (zone de notification) et l'application continue de collecter. L'icône près de l'horloge, menu « Afficher », la fait réapparaître.
 
