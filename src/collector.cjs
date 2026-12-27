@@ -8,8 +8,8 @@ const os = require('os');
 const readline = require('readline');
 const { execSync } = require('child_process');
 
-const VERSION = '0.5.0';
-const CCUSAGE = process.env.SCC_CCUSAGE || 'ccusage@20.1.3';
+const VERSION = '0.6.1';
+const CCUSAGE = process.env.SCC_CCUSAGE || 'ccusage@20.1.4';
 const SKIP_CCUSAGE = process.env.SCC_SKIP_CCUSAGE === '1';
 const HOME = os.homedir();
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
@@ -55,6 +55,13 @@ function ccusage(args) {
   }
   throw derniere;
 }
+// Prix : ccusage télécharge la grille de prix publique à jour (aucune donnée envoyée).
+// Sa grille intégrée (--offline) ignore les modèles sortis après sa publication : elle ne sert qu'en secours.
+let prixHorsLigne = false;
+function ccusagePrix(args) {
+  if (!prixHorsLigne) { try { return ccusage(args); } catch (e) { prixHorsLigne = true; } }
+  return ccusage(args + ' --offline');
+}
 const tableau = (json, cles) => { if (Array.isArray(json)) return json; for (const k of cles) if (Array.isArray(json && json[k])) return json[k]; for (const v of Object.values(json || {})) if (Array.isArray(v)) return v; return []; };
 const nb = (o, cles) => { for (const k of cles) if (typeof (o && o[k]) === 'number') return o[k]; return 0; };
 
@@ -62,15 +69,23 @@ function collecteCcusage() {
   const res = { daily: [], blocActif: null, coutsSessions: {} };
   if (SKIP_CCUSAGE) return res;
   try {
-    const j = ccusage('daily --json --offline --breakdown --mode calculate');
+    const j = ccusagePrix('daily --json --breakdown --mode calculate');
+    const sansPrix = new Set();
     res.daily = tableau(j, ['daily', 'data']).map((r) => {
       const models = {};
-      for (const m of r.modelBreakdowns || r.breakdown || []) { const n = m.modelName || m.model; if (n) models[n] = Math.round(nb(m, ['cost', 'totalCost', 'costUSD']) * 100) / 100; }
+      for (const m of r.modelBreakdowns || r.breakdown || []) {
+        const n = m.modelName || m.model; if (!n) continue;
+        const c = nb(m, ['cost', 'totalCost', 'costUSD']);
+        const tk = nb(m, ['inputTokens']) + nb(m, ['outputTokens']) + nb(m, ['cacheCreationTokens']) + nb(m, ['cacheReadTokens']);
+        if (c === 0 && tk > 100000 && !/synthetic/.test(n) && String(r.date || '').slice(0, 10) >= jourLocal(new Date(limite30))) sansPrix.add(n);
+        models[n] = Math.round(c * 100) / 100;
+      }
       return { date: String(r.date || r.period || '').slice(0, 10), cout: Math.round(nb(r, ['totalCost', 'costUSD', 'cost']) * 100) / 100, tokens: nb(r, ['totalTokens', 'tokens']), modeles: models };
     }).filter((r) => r.date);
+    if (sansPrix.size) err('prix', 'Prix inconnu pour ' + [...sansPrix].join(', ') + ' : coût compté à 0. Vérifie que ce PC a accès à Internet.');
   } catch (e) { err('ccusage daily', e); }
   try {
-    const j = ccusage('blocks --active --json --offline --mode calculate');
+    const j = ccusagePrix('blocks --active --json --mode calculate');
     const b = tableau(j, ['blocks', 'data'])[0];
     if (b) {
       const proj = b.projection || {};
@@ -78,7 +93,7 @@ function collecteCcusage() {
     }
   } catch (e) { err('ccusage blocks', e); }
   try {
-    const j = ccusage('session --json --offline --mode calculate');
+    const j = ccusagePrix('session --json --mode calculate');
     for (const s of tableau(j, ['sessions', 'data'])) {
       const id = String(s.sessionId || s.id || '').split(/[\\/]/).pop();
       if (id) res.coutsSessions[id] = Math.round(nb(s, ['totalCost', 'costUSD', 'cost']) * 100) / 100;

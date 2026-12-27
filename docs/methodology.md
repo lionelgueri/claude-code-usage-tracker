@@ -15,7 +15,7 @@ Claude Code can burn through a plan's limit fast: one session with a huge contex
 | Source | Location | Extracted |
 |---|---|---|
 | Session logs | `~/.claude/projects/*/*.jsonl` | Token counters, model, timestamp of each response; never the text |
-| ccusage 20.1.3 | `npx`, telemetry off, `calculate` mode | API-equivalent cost per day and model, 5-hour block, cost per session |
+| ccusage 20.1.4 | `npx`, telemetry off, `calculate` mode, public price list downloaded at each collection (nothing is sent; built-in list as fallback) | API-equivalent cost per day and model, 5-hour block, cost per session |
 | Desktop metadata | `<Claude folder>/claude-code-sessions` | Title and archived status of each session |
 | Sidebar sections | `<Claude folder>/claude_desktop_config.json` | Section of each session (internal format; falls back to folders) |
 

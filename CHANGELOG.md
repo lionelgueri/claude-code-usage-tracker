@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 0.6.1 — 2026-12-27
+- Correctif : les modèles sortis après la version de ccusage (Opus 5.6, Sonnet 5.6) étaient comptés à 0 $. Le collecteur télécharge maintenant la grille de prix publique à jour à chaque collecte, et garde la grille intégrée en secours.
+- Si un modèle reste sans prix, la santé de la collecte le signale en jaune, avec son nom.
+- ccusage 20.1.4.
+
 ## 0.6.0 — 2026-12-17
 - Réglages de Claude Code modifiables depuis n'importe quelle vue (Claude, navigateur, téléphone) : « Envoyer à <PC> » dépose une demande dans la base (`demandes/reglages_<PC>`), l'application ouverte sur ce PC l'applique en quelques secondes avec sa copie de sauvegarde, et le résultat s'affiche (appliqué, en attente, échec). L'application n'accepte que les réglages de la liste, avec des valeurs contrôlées. L'annulation fonctionne de la même façon.
 - Valeurs actuelles lisibles (activé, désactivé, en attente, 1 heure) et cases bien alignées dans le formulaire.

@@ -15,7 +15,7 @@ Claude Code peut consommer très vite la limite d'un forfait : une seule session
 | Source | Emplacement | Ce qui en est extrait |
 |---|---|---|
 | Journaux des sessions | `~/.claude/projects/*/*.jsonl` | Compteurs de tokens, modèle, horodatage de chaque réponse ; jamais le texte |
-| ccusage 20.1.3 | `npx`, télémétrie coupée, mode `calculate` | Coût équivalent API par jour et par modèle, bloc de 5 h, coût par session |
+| ccusage 20.1.4 | `npx`, télémétrie coupée, mode `calculate`, grille de prix publique téléchargée à chaque collecte (rien n'est envoyé ; grille intégrée en secours) | Coût équivalent API par jour et par modèle, bloc de 5 h, coût par session |
 | Métadonnées Desktop | `<dossier Claude>/claude-code-sessions` | Titre et statut archivé de chaque session |
 | Sections de la barre latérale | `<dossier Claude>/claude_desktop_config.json` | Section de chaque session (format interne ; à défaut, regroupement par dossier) |
 
